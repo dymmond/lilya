@@ -4,11 +4,10 @@ import argparse
 import os
 import sys
 from abc import ABC, abstractmethod
-from typing import Any
+from typing import Any, Final
 
 import lilya
 from lilya.cli.exceptions import DirectiveError
-from lilya.cli.parsers import DirectiveParser
 from lilya.cli.terminal.print import Print
 from lilya.compat import is_async_callable
 
@@ -17,6 +16,9 @@ printer = Print()
 
 class BaseDirective(ABC):
     """The base class from which all directrives derive"""
+
+    __is_custom_directive__: Final[bool] = True
+    __display_in_cli__: bool = True
 
     help: str = ""
 
@@ -32,8 +34,10 @@ class BaseDirective(ABC):
         """
         ...
 
-    def create_parser(self, name: str, subdirective: str, **kwargs: Any) -> DirectiveParser:
-        parser = DirectiveParser(
+    def create_parser(
+        self, name: str, subdirective: str, **kwargs: Any
+    ) -> argparse.ArgumentParser:
+        parser = argparse.ArgumentParser(
             prog=f"{os.path.basename(name)} {subdirective}",
             description=self.help,
             **kwargs,
@@ -41,13 +45,15 @@ class BaseDirective(ABC):
         self.add_arguments(parser)  # type: ignore
         return parser
 
-    async def execute_from_command(self, argv: Any, program_name: str, position: int = 5) -> None:
+    async def execute_from_command(self, *args) -> None:
         """
         Executes dynamically the directive from the command line and passing the parameters
         """
-        parser = self.create_parser(program_name, argv[position])
+        position = len(sys.argv) - len(args) - 1
+        program_name = " ".join(value for value in sys.argv[:position])
+        parser = self.create_parser(program_name, sys.argv[position])
 
-        options = parser.parse_args(argv[position + 1 :])
+        options = parser.parse_args(args)
         cmd_options = vars(options)
 
         # Move positional args out of options to mimic legacy optparse
@@ -57,6 +63,8 @@ class BaseDirective(ABC):
         except DirectiveError as e:
             printer.write_error(f"{e.__class__.__name__}: {e}")
             sys.exit(e.returncode)
+
+    execute_from_command._pass_args = True
 
     async def run(self, *args: Any, **options: Any) -> Any:
         """
