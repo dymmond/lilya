@@ -52,7 +52,7 @@ from lilya.types import (
 from lilya.websockets import WebSocket
 
 if TYPE_CHECKING:
-    from lilya.routing import BasePath as BasePath  # noqa
+    from lilya.routing import BasePath
 
 SIGNATURE_TO_LIST = SignatureDefault.to_list()
 INDEX_REGEX = re.compile(r"^(.+)\[(\d+)\]$")

@@ -10,7 +10,8 @@ import functools
 import inspect
 import re
 from collections.abc import Callable, Mapping, Sequence
-from typing import Any, cast
+from contextlib import suppress
+from typing import TYPE_CHECKING, Any, cast
 
 from lilya._internal._middleware import apply_asgi_stack, wrap_middleware
 from lilya._internal._path import (
@@ -35,6 +36,9 @@ from lilya.types import Dependencies, ExceptionHandler, Receive, Scope, Send
 
 from .base import BasePath
 from .types import NoMatchFound, get_name
+
+if TYPE_CHECKING:
+    from lilya.controllers import Controller
 
 
 class Path(BaseHandler, BasePath):
@@ -167,7 +171,7 @@ class Path(BaseHandler, BasePath):
     @signature.setter
     def signature(self, value: inspect.Signature | None) -> None:
         if value is None:
-            if hasattr(self, "_signature"):
+            with suppress(AttributeError):
                 del self._signature
         else:
             self._signature = value
@@ -191,7 +195,7 @@ class Path(BaseHandler, BasePath):
         Apply controller options to the path.
         """
         if hasattr(self.app, "__is_controller__"):
-            controller: Any = self.app
+            controller = cast("Controller", self.app)
             if controller.permissions:
                 self.wrapped_permissions.extend(
                     [wrap_permission(permission) for permission in controller.permissions]
