@@ -41,6 +41,8 @@ register_encoder(MsgSpecEncoder())
 
 
 class AttrsEncoder(Encoder):
+    name: str = "AttrsEncoder"
+
     def is_type(self, value: Any) -> bool:
         return has(value)
 
