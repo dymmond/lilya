@@ -52,7 +52,8 @@ from lilya.types import (
 from lilya.websockets import WebSocket
 
 if TYPE_CHECKING:
-    from lilya.routing import BasePath as BasePath  # noqa
+    from lilya.datastructures import Header as HeaderDataStructure, QueryParam
+    from lilya.routing import BasePath
 
 SIGNATURE_TO_LIST = SignatureDefault.to_list()
 INDEX_REGEX = re.compile(r"^(.+)\[(\d+)\]$")
@@ -642,7 +643,7 @@ class BaseHandler:
 
             try:
                 if not isinstance(field, Cookie):
-                    values = source.getall(key, None)
+                    values = cast("HeaderDataStructure | QueryParam", source).getall(key, None)
                     if values is None:
                         raw_value = None
                     elif isinstance(values, list):

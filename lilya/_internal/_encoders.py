@@ -22,22 +22,22 @@ T = TypeVar("T")
 
 @runtime_checkable
 class EncoderProtocol(Protocol):
-    def is_type(self, value: Any) -> bool:
+    def is_type(self, value: Any, /) -> bool:
         """Check if encoder is applicable for values this type"""
 
-    def serialize(self, value: Any) -> Any:
+    def serialize(self, value: Any, /) -> Any:
         """ "Prepare for serialization."""
 
 
 @runtime_checkable
 class MoldingProtocol(Protocol):
-    def is_type(self, value: Any) -> bool:
+    def is_type(self, value: Any, /) -> bool:
         """Check if encoder is applicable for values of this type"""
 
-    def is_type_structure(self, value: Any) -> bool:
+    def is_type_structure(self, value: Any, /) -> bool:
         """Check if encoder is applicable for the structure"""
 
-    def encode(self, structure: Any, value: Any) -> Any:
+    def encode(self, structure: Any, value: Any, /) -> Any:
         """
         Function that transforms the value via the structure
         """
@@ -50,7 +50,7 @@ class Encoder(Generic[T]):
     added to the system.
     """
 
-    name: str | None = None
+    name: str
     __encode__: bool = True
     __type__: type | tuple[type, ...] | None = None
 
@@ -243,13 +243,6 @@ ENCODER_TYPES: ENCODER_TYPES_TYPE = DEFAULT_ENCODER_TYPES  # type: ignore
 TransparentCage(globals(), name="ENCODER_TYPES")
 
 
-def get_encoder_name(encoder: Any) -> str:
-    if getattr(encoder, "name", None):
-        return cast(str, encoder.name)
-    else:
-        return type(encoder).__name__
-
-
 def register_encoder(
     encoder: EncoderProtocol | MoldingProtocol | type[EncoderProtocol] | type[MoldingProtocol],
 ) -> None:
@@ -266,11 +259,11 @@ def register_encoder(
             f'For registering a new encoder a "deque" is required as set "ENCODER_TYPES" value.Found: {encoder_types!r}'
         )
 
-    encoder_name = get_encoder_name(encoder)
+    encoder_name = encoder.name
 
     remove_elements: list[EncoderProtocol | MoldingProtocol] = []
     for value in encoder_types:
-        if get_encoder_name(value) == encoder_name:
+        if value.name == encoder_name:
             remove_elements.append(value)
             break
     for element in remove_elements:

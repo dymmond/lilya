@@ -1,5 +1,25 @@
 # Release Notes
 
+## 0.31.0
+
+### Fixed
+
+- Directives, when lilya was found in the searched folder.
+- Typings.
+
+### Changed
+
+- Switch to the extracted directives logic of sayer.
+- Rename `appication_directives` to `custom_directives`.
+- Rename `list` to `directives`.
+- Deprecate `list` directive name.
+- Remove `get_encoder_name`, enforce `name` attribute on Encoders (was implicitly already the case).
+
+### Breaking
+
+- Encoders are now required to provide a `name` attribute.
+- `get_encoder_name` was removed.
+
 ## 0.30.0
 
 ### Fixed

@@ -140,7 +140,7 @@ class Include(BasePath):
         self.exception_handlers = {} if exception_handlers is None else dict(exception_handlers)
 
         if dependencies is None and hasattr(self.__base_app__, "dependencies"):
-            _dependencies = self.__base_app__.dependencies or {}
+            _dependencies: dict = self.__base_app__.dependencies or {}
         else:
             _dependencies = dependencies or {}
 
