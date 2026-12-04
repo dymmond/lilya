@@ -478,7 +478,7 @@ class JSONResponse(Response):
             content = bytes(content)
         if isinstance(content, self.passthrough_body_types):
             return cast(bytes, content)
-        return cast(bytes, content.encode(self.charset))
+        return cast(str, content).encode(self.charset)
 
 
 class Ok(JSONResponse):
@@ -509,7 +509,7 @@ class RedirectResponse(Response):
 
 class StreamingResponse(Response):
     body_iterator: AsyncContentStream
-    deduce_media_type_from_body: bool = False
+    deduce_media_type_from_body: bool = False  # ty: ignore[incompatible-mutable-override]
 
     def __init__(
         self,
@@ -619,7 +619,7 @@ class EventStreamResponse(Response):
     DEFAULT_PING_INTERVAL = 15
     DEFAULT_SEPARATOR = "\n"
     media_type = "text/event-stream"
-    deduce_media_type_from_body: bool = False
+    deduce_media_type_from_body: bool = False  # ty: ignore[incompatible-mutable-override]
 
     def __init__(
         self,
@@ -966,7 +966,7 @@ class EventStreamResponse(Response):
 
 class FileResponse(DispositionResponse):
     chunk_size = 64 * 1024
-    deduce_media_type_from_body: bool = False
+    deduce_media_type_from_body: bool = False  # ty: ignore[incompatible-mutable-override]
 
     def __init__(
         self,
@@ -1491,6 +1491,8 @@ class YAMLResponse(Response):
         Args:
             content (Any): The content to be converted to YAML.
         """
+        if yaml is None:
+            raise RuntimeError("`yaml` library not found.")
         if content is None:
             return b""
         return yaml.safe_dump(content, sort_keys=False).encode(self.charset)
@@ -1503,6 +1505,8 @@ class MessagePackResponse(Response):
         """
         Converts a Python object to a MessagePack formatted byte string.
         """
+        if msgpack is None:
+            raise RuntimeError("`msgpack` library not found.")
         if content is None:
             return b""
         return msgpack.packb(content, use_bin_type=True)

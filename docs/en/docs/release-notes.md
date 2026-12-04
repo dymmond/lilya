@@ -5,6 +5,7 @@
 ### Fixed
 
 - Directives, when lilya was found in the searched folder.
+- Typings.
 
 ### Changed
 
@@ -12,6 +13,7 @@
 - Rename `appication_directives` to `custom_directives`.
 - Rename `list` to `directives`.
 - Deprecate `list` directive name.
+- Remove `get_encoder_name`, enforce `name` attribute on Encoders (was implicitly already the case).
 
 ## 0.30.0
 

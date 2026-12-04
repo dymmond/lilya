@@ -387,7 +387,7 @@ class BaseLilya:
             raise RuntimeError("Middlewares cannot be added once the application has started.")
         self._fast_http = False
         self._fast_route = None
-        self.custom_middleware.insert(0, DefineMiddleware(middleware, *args, **kwargs))  # type: ignore[attr-defined]
+        self.custom_middleware.insert(0, DefineMiddleware(middleware, *args, **kwargs))
 
     def add_permission(
         self, permission: type[PermissionProtocol[P]], *args: P.args, **kwargs: P.kwargs
@@ -397,7 +397,7 @@ class BaseLilya:
         """
         if self.router.permission_started:
             raise RuntimeError("Permissions cannot be added once the application has started.")
-        self.router.permissions.insert(0, DefinePermission(permission, *args, **kwargs))  # type: ignore[attr-defined]
+        self.router.permissions.insert(0, DefinePermission(permission, *args, **kwargs))
 
     def add_exception_handler(
         self,

@@ -6,6 +6,7 @@ from lilya.encoders import Encoder, register_encoder
 
 
 class AttrsEncoder(Encoder):
+    name = "AttrsEncoder"
 
     def is_type(self, value: Any) -> bool:
         """
