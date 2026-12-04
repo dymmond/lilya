@@ -1,7 +1,8 @@
 import functools
 import os
 from collections.abc import Callable, Container
-from inspect import isroutine
+from contextlib import suppress
+from inspect import isclass
 from pathlib import Path
 from types import ModuleType
 from typing import cast
@@ -28,6 +29,9 @@ def extractor_directive(module: ModuleType, relative: Path, *, internal: bool):
         if module.__name__.rsplit(".")[-1] in IGNORED_INTERNAL_DIRECTIVES:
             return None
         for attr in dir(module):
+            # ignore private and internal attributes
+            if attr.startswith("_"):
+                continue
             obj = getattr(module, attr)
             if isinstance(obj, BaseSayerCommand):
                 new_found = obj
@@ -38,11 +42,21 @@ def extractor_directive(module: ModuleType, relative: Path, *, internal: bool):
                 found = new_found
     elif not is_internal_operations and not internal:
         for attr in dir(module):
+            # ignore private and internal attributes
+            if attr.startswith("_"):
+                continue
             obj = getattr(module, attr)
-            if getattr(obj, "__is_custom_directive__", False):
-                if isroutine(obj):
+            success = False
+            # e.g. global contexts raise exceptions if not initialized
+            with suppress(LookupError, KeyError, AttributeError):
+                if getattr(obj, "__is_custom_directive__", False):
+                    success = True
+            if success:
+                if isinstance(obj, BaseSayerCommand):
                     new_found = obj
-                elif obj.__name__ == "Directive" and issubclass(obj, BaseDirective):
+                elif (
+                    isclass(obj) and obj.__name__ == "Directive" and issubclass(obj, BaseDirective)
+                ):
                     new_found = obj()
                 else:
                     continue
@@ -66,7 +80,7 @@ def fetch_directives_via_path(
     use_files: bool = True,
     cleanup_imports: bool = True,
     ignore: Container = frozenset(),
-) -> dict:
+) -> dict[str, DirectiveTuple | None]:
     return find_directives_from_path(
         path,
         patterns=[
@@ -82,7 +96,9 @@ def fetch_directives_via_path(
     )
 
 
-def fetch_directives_via_module(module: str | ModuleType, ignore: Container = frozenset()) -> dict:
+def fetch_directives_via_module(
+    module: str | ModuleType, ignore: Container = frozenset()
+) -> dict[str, DirectiveTuple | None]:
     mod_name = module.__name__ if isinstance(module, ModuleType) else module
     internal: bool = mod_name == "lilya" or mod_name.startswith("lilya.")
     return find_directives_from_module(

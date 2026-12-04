@@ -4,7 +4,7 @@ import argparse
 import os
 import sys
 from abc import ABC, abstractmethod
-from typing import Any
+from typing import Any, Final
 
 import lilya
 from lilya.cli.exceptions import DirectiveError
@@ -17,6 +17,9 @@ printer = Print()
 
 class BaseDirective(ABC):
     """The base class from which all directrives derive"""
+
+    __is_custom_directive__: Final[bool] = True
+    __display_in_cli__: bool = True
 
     help: str = ""
 

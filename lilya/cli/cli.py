@@ -4,10 +4,11 @@ import typing
 from pathlib import Path
 
 import click
-from sayer import Sayer
+from sayer import Sayer, command
 from sayer.params import Option
 
 from lilya import __version__, cli as cli_module
+from lilya.cli.base import BaseDirective
 from lilya.cli.directives.operations.createapp import create_app as create_app  # noqa
 from lilya.cli.directives.operations.createdeployment import (
     create_deployment as create_deployment,  # noqa
@@ -90,5 +91,9 @@ if custom_directives:
             continue
         if isinstance(tup[-1], Sayer):
             lilya_cli.add_custom_command(tup[-1], tup[-1]._group.name or "")
+        elif isinstance(tup[-1], BaseDirective):
+            lilya_cli.add_custom_command(
+                command(tup[-1].run, name=tup.module.__name__.rsplit(".", 1)[-1])
+            )
         else:
             lilya_cli.add_custom_command(tup[-1])
