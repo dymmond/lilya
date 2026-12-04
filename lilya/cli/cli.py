@@ -76,9 +76,12 @@ lilya_cli.add_command(shell)
 lilya_cli.add_app("mail", mail)
 
 # Load custom directives if any
-custom_directives = fetch_directives_via_path(
-    Path.cwd(), ignore={cli_module.__spec__.origin, __spec__.origin}
-)
+ignored = set()
+if cli_module.__spec__ and cli_module.__spec__.origin:
+    ignored.add(cli_module.__spec__.origin)
+if __spec__ and __spec__.origin:
+    ignored.add(__spec__.origin)
+custom_directives = fetch_directives_via_path(Path.cwd(), ignore=ignored)
 
 # Add custom directives to the CLI
 if custom_directives:

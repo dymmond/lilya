@@ -83,11 +83,10 @@ async def run(
         sys.exit(1)
 
     directives = fetch_directives_via_module("lilya")
-    directives.update(
-        fetch_directives_via_path(
-            env.command_path or "", ignore={cli_module.__spec__.origin, *directives}
-        )
-    )
+    ignored = {*directives}
+    if cli_module.__spec__ and cli_module.__spec__.origin:
+        ignored.add(cli_module.__spec__.origin)
+    directives.update(fetch_directives_via_path(env.command_path or "", ignore=ignored))
     directive_obj = None
     if name is None:
         passed_name = directive_args[0]
