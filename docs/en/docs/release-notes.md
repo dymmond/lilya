@@ -15,6 +15,11 @@
 - Deprecate `list` directive name.
 - Remove `get_encoder_name`, enforce `name` attribute on Encoders (was implicitly already the case).
 
+### Breaking
+
+- Encoders are now required to provide a `name` attribute.
+- `get_encoder_name` was removed.
+
 ## 0.30.0
 
 ### Fixed
