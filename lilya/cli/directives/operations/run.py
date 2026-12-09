@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import inspect
-import os
 import sys
 from enum import Enum
 from typing import TYPE_CHECKING, Annotated, Any, TypeVar
@@ -11,8 +10,6 @@ from sayer import Argument, Option, command, error
 
 from lilya import cli as cli_module
 from lilya._internal._events import generate_lifespan_events
-from lilya.cli.base import BaseDirective
-from lilya.cli.constants import APP_PARAMETER, LILYA_DISCOVER_APP
 from lilya.cli.env import DirectiveEnv
 from lilya.cli.utils import (
     evaluate_directive,
@@ -90,6 +87,7 @@ async def run(
     directive_obj = None
     if name is None:
         passed_name = directive_args[0]
+        directive_args = directive_args[1:]
     else:
         passed_name = name
     if passed_name:
@@ -97,11 +95,6 @@ async def run(
     if not directive_obj:
         error(f"Unknown directive: `{name!r}`")
         sys.exit(1)
-
-    # Execute the directive
-    # The arguments for the directives start at the position 6
-    position = get_position()
-    program_name = " ".join(value for value in sys.argv[:position])
 
     ## Check if application is up and execute any event
     # Shutting down after
@@ -112,19 +105,7 @@ async def run(
         env.lilya_app.router.on_shutdown,
         env.lilya_app.router.lifespan_context,
     )
-    await execute_lifespan(env.app, lifespan, directive_obj, program_name, position)
-
-
-def get_position() -> int:
-    """
-    Gets the position of the arguments to read and pass them
-    onto the directive.
-    """
-    if os.getenv(LILYA_DISCOVER_APP) is None and APP_PARAMETER in sys.argv:
-        return Position.DEFAULT
-    elif os.getenv(LILYA_DISCOVER_APP) is not None and APP_PARAMETER in sys.argv:
-        return Position.DEFAULT
-    return Position.BACK
+    await execute_lifespan(env.app, lifespan, directive_obj, directive_args)
 
 
 async def set_global_context() -> Any:
@@ -152,23 +133,21 @@ async def execute_lifespan(
     app: ASGIApp | None,
     lifespan: Lifespan,
     directive: Any,
-    program_name: str,
-    position: int,
+    directive_args: list[str],
 ) -> None:
     """
     Executes the lifespan events and the directive.
     """
     async with lifespan(app):
         token = await set_global_context()
-        if isinstance(directive, BaseDirective):
-            await directive.execute_from_command(sys.argv[:], program_name, position)
-        elif callable(directive):
+        if callable(directive):
             if inspect.iscoroutinefunction(directive):
-                await directive()
+                if getattr(directive, "_pass_args", False):
+                    await directive(*directive_args)
+                else:
+                    await directive()
             else:
-                args_to_run = [
-                    "--help" if arg in ["-h", "--h"] else arg for arg in sys.argv[position:]
-                ]
+                args_to_run = ["--help" if arg in ["-h", "--h"] else arg for arg in directive_args]
 
                 # Build CLI context and parse args
                 ctx = directive.make_context(directive.name, args_to_run, resilient_parsing=False)
@@ -184,6 +163,6 @@ async def execute_lifespan(
                 else:
                     callback(**kwargs)
         else:
-            raise TypeError("Invalid directive type. Must be a BaseDirective or a callable.")
+            raise TypeError("Invalid directive type. Must be a callable.")
 
         await reset_global_context(token)

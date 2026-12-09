@@ -44,13 +44,15 @@ class BaseDirective(ABC):
         self.add_arguments(parser)  # type: ignore
         return parser
 
-    async def execute_from_command(self, argv: Any, program_name: str, position: int = 5) -> None:
+    async def execute_from_command(self, *args) -> None:
         """
         Executes dynamically the directive from the command line and passing the parameters
         """
-        parser = self.create_parser(program_name, argv[position])
+        position = len(sys.argv) - len(args)
+        program_name = " ".join(value for value in sys.argv[:position])
+        parser = self.create_parser(program_name, sys.argv[position])
 
-        options = parser.parse_args(argv[position + 1 :])
+        options = parser.parse_args(args)
         cmd_options = vars(options)
 
         # Move positional args out of options to mimic legacy optparse
@@ -60,6 +62,8 @@ class BaseDirective(ABC):
         except DirectiveError as e:
             printer.write_error(f"{e.__class__.__name__}: {e}")
             sys.exit(e.returncode)
+
+    execute_from_command._pass_args = True
 
     async def run(self, *args: Any, **options: Any) -> Any:
         """

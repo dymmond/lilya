@@ -137,14 +137,17 @@ def extractor_app_name(directive_tuple: DirectiveTuple) -> str:
 def evaluate_directive(
     directives: dict, directive: str | None, help_text_preamble: str = "Available directives:"
 ) -> None | Callable:
+    from .base import BaseDirective
+
     transposed = transpose_directives(
         directives, extractor_help=extractor_help, extractor_app_name=extractor_app_name
     )
     obj_or_func = directive_function_or_help(
         transposed, directive=directive, help_text_preamble=help_text_preamble
     )
-    return (
-        cast("Callable", obj_or_func.run)
-        if hasattr(obj_or_func, "run")
-        else cast("Callable | None", obj_or_func)
-    )
+    if isinstance(obj_or_func, BaseDirective):
+        obj_or_func = cast("Callable", obj_or_func.execute_from_command)
+        assert getattr(obj_or_func, "_pass_args", False), (
+            "Missing `_pass_args` annotation of `execute_from_command`."
+        )
+    return cast("Callable | None", obj_or_func)
