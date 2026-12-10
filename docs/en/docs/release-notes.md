@@ -10,7 +10,7 @@
 ### Changed
 
 - Switch to the extracted directives logic of sayer.
-- Rename `appication_directives` to `custom_directives`.
+- Rename `application_directives` to `custom_directives`.
 - Rename `list` to `directives`.
 - Deprecate `list` directive name.
 - Remove `get_encoder_name`, enforce `name` attribute on Encoders (was implicitly already the case).

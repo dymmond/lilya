@@ -48,7 +48,7 @@ class BaseDirective(ABC):
         """
         Executes dynamically the directive from the command line and passing the parameters
         """
-        position = len(sys.argv) - len(args)
+        position = len(sys.argv) - len(args) - 1
         program_name = " ".join(value for value in sys.argv[:position])
         parser = self.create_parser(program_name, sys.argv[position])
 

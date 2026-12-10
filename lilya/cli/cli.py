@@ -89,6 +89,8 @@ if custom_directives:
     for tup in custom_directives.values():
         if tup is None:
             continue
+        if not getattr(tup[-1], "__display_in_cli__", False):
+            continue
         if isinstance(tup[-1], Sayer):
             lilya_cli.add_custom_command(tup[-1], tup[-1]._group.name or "")
         elif isinstance(tup[-1], BaseDirective):

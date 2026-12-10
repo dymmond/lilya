@@ -93,7 +93,7 @@ async def run(
     if passed_name:
         directive_obj = evaluate_directive(directives, passed_name)
     if not directive_obj:
-        error(f"Unknown directive: `{name!r}`")
+        error(f"Unknown directive: `{passed_name!r}`")
         sys.exit(1)
 
     ## Check if application is up and execute any event
