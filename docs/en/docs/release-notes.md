@@ -13,11 +13,11 @@
 - Rename `application_directives` to `custom_directives`.
 - Rename `list` to `directives`.
 - Deprecate `list` directive name.
-- Remove `get_encoder_name`, enforce `name` attribute on implementers of the `MoldingProtocol` and `EncodingProtocol`.
+- Remove `get_encoder_name`, enforce `name` attribute on implementers of the `MoldingProtocol` and `EncoderProtocol`.
 
 ### Breaking
 
-- Implementers of the `MoldingProtocol` and `EncodingProtocol` are now required to provide a `name` attribute.
+- Implementers of the `MoldingProtocol` and `EncoderProtocol` are now required to provide a `name` attribute.
 - `get_encoder_name` was removed.
 
 ## 0.30.0
