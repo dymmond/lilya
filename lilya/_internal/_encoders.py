@@ -22,6 +22,8 @@ T = TypeVar("T")
 
 @runtime_checkable
 class EncoderProtocol(Protocol):
+    name: str
+
     def is_type(self, value: Any, /) -> bool:
         """Check if encoder is applicable for values this type"""
 
@@ -31,6 +33,8 @@ class EncoderProtocol(Protocol):
 
 @runtime_checkable
 class MoldingProtocol(Protocol):
+    name: str
+
     def is_type(self, value: Any, /) -> bool:
         """Check if encoder is applicable for values of this type"""
 
@@ -50,7 +54,6 @@ class Encoder(Generic[T]):
     added to the system.
     """
 
-    name: str
     __encode__: bool = True
     __type__: type | tuple[type, ...] | None = None
 

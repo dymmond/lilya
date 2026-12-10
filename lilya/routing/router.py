@@ -162,9 +162,7 @@ class BaseRouter:
         self.before_request = before_request if before_request is not None else []
         self.after_request = after_request if after_request is not None else []
 
-        self.wrapped_permissions = [
-            wrap_permission(permission) for permission in permissions or []
-        ]
+        self.wrapped_permissions = [wrap_permission(permission) for permission in self.permissions]
 
         self._apply_permissions(self.wrapped_permissions)
         self._apply_middleware(self.middleware)
