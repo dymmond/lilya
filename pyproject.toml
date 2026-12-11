@@ -151,7 +151,7 @@ all = [
     # Used for the runserver CLI command
     "rich_toolkit>=0.14.7",
     # The base client for Lilya
-    "sayer>=0.7.4",
+    "sayer>=0.9.0",
     # The server for runserver command
     "palfrey[standard]>=0.1.1",
     # HTTP client for Lilya
@@ -176,7 +176,7 @@ cli = [
     # Used for the runserver CLI command
     "rich_toolkit>=0.14.7",
     # The base client for Lilya
-    "sayer>=0.7.4",
+    "sayer>=0.9.0",
     # The server for runserver command
     "palfrey[standard]>=0.1.1",
 ]
@@ -189,7 +189,7 @@ standard = [
     # Used for the runserver CLI command
     "rich_toolkit>=0.14.7",
     # The base client for Lilya
-    "sayer>=0.7.4",
+    "sayer>=0.9.0",
     # The server for runserver command
     "palfrey[standard]>=0.1.1",
 ]
@@ -213,7 +213,7 @@ testing = [
     "opentelemetry-sdk",
     "opentelemetry-exporter-otlp",
     "pydantic>=2.6.0,<3",
-    "pytest>=7.2.2,<10.0.0",
+    "pytest>=9.0,<10.0.0",
     "pytest-asyncio>=0.23.2",
     "pytest-benchmark>=4.0.0",
     "pytest-codspeed>=4.3.0",
@@ -221,7 +221,7 @@ testing = [
     "pytest-xdist>=3.6.1",
     "pytest-mock>=3.12.0",
     "python-multipart>=0.0.13",
-    "ty==0.0.84",
+    "ty>=1.1.0,<1.2.0",
     "pyyaml>=6.0,<7.0.0",
     "msgpack",
     # Type checker support
@@ -238,8 +238,8 @@ testing = [
 ]
 
 docs = [
-    "sayer>=0.7.4",
     "zensical>=0.0.23,<0.2.0",
+    "sayer>=0.9.0",
     "griffe-typingdoc>=0.2.2,<1.0",
     "mkdocs-meta-descriptions-plugin>=2.3.0",
     "mkdocstrings>=0.28.3",
@@ -256,9 +256,8 @@ path = "lilya/__init__.py"
 [tool.hatch.envs.default]
 features = ["all", "testing", "docs", "openapi"]
 dependencies = [
-    "ty==0.0.84",
     "ruff>=0.3.0,<5.0.0",
-    "pre-commit>=3.3.1,<4.0.0",
+    "pre-commit>=3.3.1,<5.0.0",
     "devtools>=0.12.2",
     "ipython",
     "ptpython",
@@ -329,12 +328,12 @@ error-on-warning = true
 [tool.ty.rules]
 unused-type-ignore-comment = "ignore"
 possibly-missing-attribute = "ignore"
-unresolved-attribute = "ignore"
-call-top-callable = "ignore"
-call-non-callable = "ignore"
+missing-attribute = "ignore"
+call-to-function-with-unknown-signature = "ignore"
+not-callable = "ignore"
 invalid-type-form = "ignore"
 invalid-parameter-default = "ignore"
-invalid-method-override = "ignore"
+incompatible-method-override = "ignore"
 invalid-assignment = "ignore"
 invalid-argument-type = "ignore"
 conflicting-declarations = "ignore"

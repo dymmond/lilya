@@ -39,7 +39,7 @@ def get_app_tree(module_paths: list[Path], discovery_file: str) -> Tree:
 
 
 @command
-def runserver(
+async def runserver(
     path: Annotated[str | None, Argument(help="Path to the application.", required=False)],
     *,
     port: Annotated[

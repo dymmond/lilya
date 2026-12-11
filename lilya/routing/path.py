@@ -10,7 +10,7 @@ import functools
 import inspect
 import re
 from collections.abc import Callable, Mapping, Sequence
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 
 from lilya._internal._middleware import apply_asgi_stack, wrap_middleware
 from lilya._internal._path import (
@@ -35,6 +35,9 @@ from lilya.types import Dependencies, ExceptionHandler, Receive, Scope, Send
 
 from .base import BasePath
 from .types import NoMatchFound, get_name
+
+if TYPE_CHECKING:
+    from lilya.controllers import Controller
 
 
 class Path(BaseHandler, BasePath):
@@ -128,8 +131,8 @@ class Path(BaseHandler, BasePath):
             wrap_permission(permission) for permission in permissions or []
         ]
 
-        self.before_request = before_request if before_request is not None else []
-        self.after_request = after_request if after_request is not None else []
+        self.before_request = list(before_request) if before_request is not None else []
+        self.after_request = list(after_request) if after_request is not None else []
 
         # Controllers are an exception, they can have permissions and middlewares
         # applied to the class level
@@ -155,13 +158,13 @@ class Path(BaseHandler, BasePath):
 
     @property
     def signature(self) -> inspect.Signature:
-        if not hasattr(self, "_signature"):
+        if getattr(self, "_signature", None) is None:
             self._signature: inspect.Signature = inspect.signature(self.__handler_app__)
             self.handle_signature()
         return self._signature
 
     @signature.setter
-    def signature(self, value: inspect.Signature) -> None:
+    def signature(self, value: inspect.Signature | None) -> None:
         self._signature = value
 
     def handle_signature(self) -> None:
@@ -183,28 +186,28 @@ class Path(BaseHandler, BasePath):
         Apply controller options to the path.
         """
         if hasattr(self.app, "__is_controller__"):
-            controller = self.app
-            if controller.permissions:  # type: ignore[attr-defined]
+            controller = cast("Controller", self.app)
+            if controller.permissions:
                 self.wrapped_permissions.extend(
-                    [wrap_permission(permission) for permission in controller.permissions]  # type: ignore[attr-defined]
+                    [wrap_permission(permission) for permission in controller.permissions]
                 )
 
-            if controller.middleware:  # type: ignore[attr-defined]
-                self.middleware.extend([wrap_middleware(mid) for mid in controller.middleware])  # type: ignore[attr-defined]
+            if controller.middleware:
+                self.middleware.extend([wrap_middleware(mid) for mid in controller.middleware])
 
-            if controller.exception_handlers:  # type: ignore[attr-defined]
-                self.exception_handlers.update(controller.exception_handlers)  # type: ignore[attr-defined]
+            if controller.exception_handlers:
+                self.exception_handlers.update(controller.exception_handlers)
 
-            if controller.dependencies:  # type: ignore[attr-defined]
+            if controller.dependencies:
                 self.dependencies.update(
-                    {k: wrap_dependency(v) for k, v in controller.dependencies.items()}  # type: ignore[attr-defined]
+                    {k: wrap_dependency(v) for k, v in controller.dependencies.items()}
                 )
 
-            if controller.before_request:  # type: ignore[attr-defined]
-                self.before_request.extend(controller.before_request)  # type: ignore[attr-defined]
+            if controller.before_request:
+                self.before_request.extend(controller.before_request)
 
-            if controller.after_request:  # type: ignore[attr-defined]
-                self.after_request.extend(controller.after_request)  # type: ignore[attr-defined]
+            if controller.after_request:
+                self.after_request.extend(controller.after_request)
 
     def _apply_middleware(self, middleware: Sequence[DefineMiddleware] | None) -> None:
         """

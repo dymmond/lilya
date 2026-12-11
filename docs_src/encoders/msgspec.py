@@ -12,6 +12,8 @@ class MsgSpecEncoder(Encoder):
     Encoder for msgspec.Struct objects.
     """
 
+    name = "MsgSpecEncoder"
+
     def is_type(self, value: Any) -> bool:
         """
         Check if the value is an instance of msgspec.Struct.

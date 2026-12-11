@@ -478,7 +478,7 @@ class JSONResponse(Response):
             content = bytes(content)
         if isinstance(content, self.passthrough_body_types):
             return cast(bytes, content)
-        return cast(bytes, content.encode(self.charset))
+        return cast(str, content).encode(self.charset)
 
 
 class Ok(JSONResponse):
@@ -509,7 +509,7 @@ class RedirectResponse(Response):
 
 class StreamingResponse(Response):
     body_iterator: AsyncContentStream
-    deduce_media_type_from_body: bool = False
+    deduce_media_type_from_body: bool = False  # ty: ignore[incompatible-mutable-override]
 
     def __init__(
         self,
@@ -619,7 +619,7 @@ class EventStreamResponse(Response):
     DEFAULT_PING_INTERVAL = 15
     DEFAULT_SEPARATOR = "\n"
     media_type = "text/event-stream"
-    deduce_media_type_from_body: bool = False
+    deduce_media_type_from_body: bool = False  # ty: ignore[incompatible-mutable-override]
 
     def __init__(
         self,
@@ -966,7 +966,7 @@ class EventStreamResponse(Response):
 
 class FileResponse(DispositionResponse):
     chunk_size = 64 * 1024
-    deduce_media_type_from_body: bool = False
+    deduce_media_type_from_body: bool = False  # ty: ignore[incompatible-mutable-override]
 
     def __init__(
         self,
@@ -1484,6 +1484,11 @@ class XMLResponse(Response):
 class YAMLResponse(Response):
     media_type = "application/x-yaml"
 
+    def __new__(cls) -> YAMLResponse:
+        if yaml is None:
+            raise RuntimeError("`yaml` library not found.")
+        return super().__new__(cls)
+
     def make_response(self, content: Any) -> bytes:
         """
         Converts a Python object to a YAML formatted byte string.
@@ -1493,11 +1498,16 @@ class YAMLResponse(Response):
         """
         if content is None:
             return b""
-        return yaml.safe_dump(content, sort_keys=False).encode(self.charset)
+        return yaml.safe_dump(content, sort_keys=False).encode(self.charset)  # ty: ignore[missing-union-attribute]
 
 
 class MessagePackResponse(Response):
     media_type = "application/x-msgpack"
+
+    def __new__(cls) -> MessagePackResponse:
+        if yaml is None:
+            raise RuntimeError("`msgpack` library not found.")
+        return super().__new__(cls)
 
     def make_response(self, content: Any) -> bytes:
         """
@@ -1505,7 +1515,7 @@ class MessagePackResponse(Response):
         """
         if content is None:
             return b""
-        return msgpack.packb(content, use_bin_type=True)
+        return msgpack.packb(content, use_bin_type=True)  # ty: ignore[missing-union-attribute]
 
 
 class NDJSONResponse(StreamingResponse):

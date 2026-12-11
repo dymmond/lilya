@@ -14,7 +14,7 @@ class APIKey(SecurityScheme):
         alias="type",
     )
     param_in: APIKeyIn = Field(alias="in")
-    name: str
+    name: str  # ty: ignore[incompatible-mutable-override]
 
 
 class HTTPBase(SecurityScheme):
@@ -22,11 +22,11 @@ class HTTPBase(SecurityScheme):
         default=SecuritySchemeType.http.value,
         alias="type",
     )
-    scheme: str
+    scheme: str  # ty: ignore[incompatible-mutable-override]
 
 
 class HTTPBearer(HTTPBase):
-    scheme: Literal["bearer"] = "bearer"
+    scheme: Literal["bearer"] = "bearer"  # ty: ignore[incompatible-mutable-override]
     bearerFormat: str | None = None
 
 
@@ -34,11 +34,11 @@ class OAuth2(SecurityScheme):
     type: Literal["apiKey", "http", "mutualTLS", "oauth2", "openIdConnect"] = Field(
         default=SecuritySchemeType.oauth2.value, alias="type"
     )
-    flows: OAuthFlows
+    flows: OAuthFlows  # ty: ignore[incompatible-mutable-override]
 
 
 class OpenIdConnect(SecurityScheme):
     type: Literal["apiKey", "http", "mutualTLS", "oauth2", "openIdConnect"] = Field(
         default=SecuritySchemeType.openIdConnect.value, alias="type"
     )
-    openIdConnectUrl: str
+    openIdConnectUrl: str  # ty: ignore[incompatible-mutable-override]
