@@ -1484,6 +1484,11 @@ class XMLResponse(Response):
 class YAMLResponse(Response):
     media_type = "application/x-yaml"
 
+    def __new__(cls) -> YAMLResponse:
+        if yaml is None:
+            raise RuntimeError("`yaml` library not found.")
+        return super().__new__(cls)
+
     def make_response(self, content: Any) -> bytes:
         """
         Converts a Python object to a YAML formatted byte string.
@@ -1491,25 +1496,26 @@ class YAMLResponse(Response):
         Args:
             content (Any): The content to be converted to YAML.
         """
-        if yaml is None:
-            raise RuntimeError("`yaml` library not found.")
         if content is None:
             return b""
-        return yaml.safe_dump(content, sort_keys=False).encode(self.charset)
+        return yaml.safe_dump(content, sort_keys=False).encode(self.charset)  # ty: ignore[missing-union-attribute]
 
 
 class MessagePackResponse(Response):
     media_type = "application/x-msgpack"
 
+    def __new__(cls) -> MessagePackResponse:
+        if yaml is None:
+            raise RuntimeError("`msgpack` library not found.")
+        return super().__new__(cls)
+
     def make_response(self, content: Any) -> bytes:
         """
         Converts a Python object to a MessagePack formatted byte string.
         """
-        if msgpack is None:
-            raise RuntimeError("`msgpack` library not found.")
         if content is None:
             return b""
-        return msgpack.packb(content, use_bin_type=True)
+        return msgpack.packb(content, use_bin_type=True)  # ty: ignore[missing-union-attribute]
 
 
 class NDJSONResponse(StreamingResponse):
