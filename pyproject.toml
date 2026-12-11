@@ -151,7 +151,7 @@ all = [
     # Used for the runserver CLI command
     "rich_toolkit>=0.14.7",
     # The base client for Lilya
-    "sayer>=0.8.2",
+    "sayer>=0.9.0",
     # The server for runserver command
     "palfrey[standard]>=0.1.1",
     # HTTP client for Lilya
@@ -176,7 +176,7 @@ cli = [
     # Used for the runserver CLI command
     "rich_toolkit>=0.14.7",
     # The base client for Lilya
-    "sayer>=0.8.2",
+    "sayer>=0.9.0",
     # The server for runserver command
     "palfrey[standard]>=0.1.1",
 ]
@@ -189,7 +189,7 @@ standard = [
     # Used for the runserver CLI command
     "rich_toolkit>=0.14.7",
     # The base client for Lilya
-    "sayer>=0.8.2",
+    "sayer>=0.9.0",
     # The server for runserver command
     "palfrey[standard]>=0.1.1",
 ]
@@ -239,7 +239,7 @@ testing = [
 
 docs = [
     "zensical>=0.0.23,<0.2.0",
-    "sayer>=0.8.2",
+    "sayer>=0.9.0",
     "griffe-typingdoc>=0.2.2,<1.0",
     "mkdocs-meta-descriptions-plugin>=2.3.0",
     "mkdocstrings>=0.28.3",

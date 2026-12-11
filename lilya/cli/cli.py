@@ -7,7 +7,7 @@ import click
 from sayer import Sayer, command
 from sayer.params import Option
 
-from lilya import __version__, cli as cli_module
+from lilya import __version__
 from lilya.cli.base import BaseDirective
 from lilya.cli.directives.operations.createapp import create_app as create_app  # noqa
 from lilya.cli.directives.operations.createdeployment import (
@@ -76,13 +76,8 @@ lilya_cli.add_command(create_deployment)
 lilya_cli.add_command(shell)
 lilya_cli.add_app("mail", mail)
 
-# Load custom directives if any
-ignored = set()
-if cli_module.__spec__ and cli_module.__spec__.origin:
-    ignored.add(cli_module.__spec__.origin)
-if __spec__ and __spec__.origin:
-    ignored.add(__spec__.origin)
-custom_directives = fetch_directives_via_path(Path.cwd(), ignore=ignored)
+# Load custom directives if any; the lilya namespace is ignored
+custom_directives = fetch_directives_via_path(Path.cwd())
 
 # Add custom directives to the CLI
 if custom_directives:

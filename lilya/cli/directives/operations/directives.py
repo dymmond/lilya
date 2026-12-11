@@ -25,7 +25,7 @@ def directives(env: DirectiveEnv) -> None:
         "",
         "Available directives:",
     ]
-    directives = fetch_directives_via_module("lilya")
+    directives = fetch_directives_via_module("lilya.cli")
     ignored = {*directives}
     if cli_module.__spec__ and cli_module.__spec__.origin:
         ignored.add(cli_module.__spec__.origin)

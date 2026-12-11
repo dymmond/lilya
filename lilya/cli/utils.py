@@ -75,11 +75,17 @@ def extractor_help(tup: DirectiveTuple) -> str | None:
     return tup.directive.__doc__ or ""
 
 
+def check_noninternal_module(module, is_loaded):
+    if module.__name__ == "lilya" or module.__name__.startswith("lilya."):
+        return False
+    return True
+
+
 def fetch_directives_via_path(
     path: os.PathLike,
     use_files: bool = True,
     cleanup_imports: bool = True,
-    ignore: Container = frozenset(),
+    ignore: Container[str] = frozenset(),
 ) -> dict[str, DirectiveTuple | None]:
     return find_directives_from_path(
         path,
@@ -93,11 +99,13 @@ def fetch_directives_via_path(
         ignore=ignore,
         use_files=use_files,
         cleanup_imports=cleanup_imports,
+        ignore_exceptions=(ImportError, RuntimeError),
+        module_prechecker=check_noninternal_module,
     )
 
 
 def fetch_directives_via_module(
-    module: str | ModuleType, ignore: Container = frozenset()
+    module: str | ModuleType, ignore: Container[str] = frozenset()
 ) -> dict[str, DirectiveTuple | None]:
     mod_name = module.__name__ if isinstance(module, ModuleType) else module
     internal: bool = mod_name == "lilya" or mod_name.startswith("lilya.")
@@ -111,6 +119,8 @@ def fetch_directives_via_module(
         ],
         extractor_directive=functools.partial(extractor_directive, internal=internal),
         ignore=ignore,
+        ignore_exceptions=(ImportError, RuntimeError),
+        module_prechecker=None if internal else check_noninternal_module,
     )
 
 

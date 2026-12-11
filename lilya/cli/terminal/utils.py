@@ -1,11 +1,15 @@
+from __future__ import annotations
+
 import logging
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from palfrey.logging_config import DefaultFormatter
-from rich_toolkit import RichToolkit, RichToolkitTheme
 from rich_toolkit.styles import TaggedStyle
 
 from lilya.conf import settings
+
+if TYPE_CHECKING:
+    from rich_toolkit import RichToolkit
 
 
 class CustomFormatter(DefaultFormatter):
@@ -74,6 +78,8 @@ def get_ui_toolkit() -> RichToolkit:
     The `get_ui_toolkit` function initializes and returns this toolkit, which can be used throughout
     the application to print styled messages, logs, and other terminal outputs.
     """
+    from rich_toolkit import RichToolkit, RichToolkitTheme
+
     theme = RichToolkitTheme(
         style=TaggedStyle(tag_width=11),
         theme=settings.runserver_theme,
