@@ -9,7 +9,7 @@ from __future__ import annotations
 import inspect
 import re
 from collections.abc import Callable, Mapping, Sequence
-from typing import TYPE_CHECKING, Any, ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar, cast
 
 from lilya._internal._middleware import apply_asgi_stack, wrap_middleware
 from lilya._internal._path import clean_path, compile_path, get_route_path, replace_params
@@ -139,8 +139,9 @@ class Include(BasePath):
         self.permissions = permissions if permissions is not None else []
         self.exception_handlers = {} if exception_handlers is None else dict(exception_handlers)
 
+        _dependencies: Mapping[str, Any]
         if dependencies is None and hasattr(self.__base_app__, "dependencies"):
-            _dependencies = self.__base_app__.dependencies or {}
+            _dependencies = cast("Mapping[str, Any]", self.__base_app__.dependencies) or {}
         else:
             _dependencies = dependencies or {}
 

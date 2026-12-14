@@ -641,7 +641,7 @@ class BaseHandler:
                 continue
 
             try:
-                if not isinstance(field, Cookie):
+                if not isinstance(source, dict):
                     values = source.getall(key, None)
                     if values is None:
                         raw_value = None

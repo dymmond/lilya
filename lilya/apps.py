@@ -399,7 +399,7 @@ class BaseLilya:
         """
         if self.router.permission_started:
             raise RuntimeError("Permissions cannot be added once the application has started.")
-        self.router.permissions.insert(0, DefinePermission(permission, *args, **kwargs))  # type: ignore[attr-defined]
+        self.router.permissions.insert(0, DefinePermission(permission, *args, **kwargs))
 
     def add_exception_handler(
         self,

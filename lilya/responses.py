@@ -502,7 +502,7 @@ class JSONResponse(Response):
             content = bytes(content)
         if isinstance(content, self.passthrough_body_types):
             return cast(bytes, content)
-        return cast(bytes, content.encode(self.charset))
+        return cast(str, content).encode(self.charset)
 
 
 class Ok(JSONResponse):
@@ -533,7 +533,7 @@ class RedirectResponse(Response):
 
 class StreamingResponse(Response):
     body_iterator: AsyncContentStream
-    deduce_media_type_from_body: bool = False
+    deduce_media_type_from_body: bool | Literal["force"] = False
 
     def __init__(
         self,
@@ -643,7 +643,7 @@ class EventStreamResponse(Response):
     DEFAULT_PING_INTERVAL = 15
     DEFAULT_SEPARATOR = "\n"
     media_type = "text/event-stream"
-    deduce_media_type_from_body: bool = False
+    deduce_media_type_from_body: bool | Literal["force"] = False
 
     def __init__(
         self,
@@ -990,7 +990,7 @@ class EventStreamResponse(Response):
 
 class FileResponse(DispositionResponse):
     chunk_size = 64 * 1024
-    deduce_media_type_from_body: bool = False
+    deduce_media_type_from_body: bool | Literal["force"] = False
 
     def __init__(
         self,
@@ -1510,6 +1510,8 @@ class YAMLResponse(Response):
         """
         if content is None:
             return b""
+        if yaml is None:
+            raise ImportError("`pyyaml` must be installed to use YAMLResponse.")
         return yaml.safe_dump(content, sort_keys=False).encode(self.charset)
 
 
@@ -1522,6 +1524,8 @@ class MessagePackResponse(Response):
         """
         if content is None:
             return b""
+        if msgpack is None:
+            raise ImportError("`msgpack` must be installed to use MessagePackResponse.")
         return msgpack.packb(content, use_bin_type=True)
 
 

@@ -342,10 +342,6 @@ unknown-argument = "ignore"
 unsupported-operator = "ignore"
 invalid-await = "ignore"
 subclass-of-final-class = "ignore"
-missing-union-attribute = "ignore"
-incompatible-mutable-override = "ignore"
-incompatible-property-override = "ignore"
-lost-keyword-for-regular-parameter = "ignore"
 
 [tool.ruff]
 line-length = 99

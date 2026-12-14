@@ -25,6 +25,8 @@
 - Preserve case-insensitive HTTP header behavior and duplicate-key `MultiDict` semantics with newer `multidict` releases, fixing multipart parsing and mixed-case header access.
 - Use Redis `SET` with an expiration option instead of deprecated `SETEX`.
 
+- Fix new `ty` 1.4.0 diagnostics in the codebase instead of ignoring them: typed `Encoder.name` overrides, `deduce_media_type_from_body` overrides, OpenAPI security scheme models (required fields are now validated), optional `yaml`/`msgpack` dependencies raise a clear `ImportError`, and typed controller options and router permissions.
+
 ### Removed
 
 - Support for python 3.10.
