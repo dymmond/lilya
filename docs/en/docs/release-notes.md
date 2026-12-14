@@ -2,16 +2,28 @@
 
 ## 0.30.0
 
-### Fixed
+### Added
 
-- Fix case insensitive header retrieval.
+- Add `get_settings(SettingsClass)` for lazy, precisely typed access to custom global settings.
+- Add list and dict compatibility checks for public routing, middleware, permission, dependency, OpenAPI, response, and multidict APIs.
+- Add support for Python 3.15.
 
 ### Changed
 
 - Add python 3.15 to test-matrix.
+- Update the development and test environments to `ty` 1.4.0 and allow `msgspec` up to 0.23.
 - Improved inline documentation of datastructures and its methods.
+- Improve inferred types for environment values, dependencies, routes, and OpenAPI configuration.
 - Deprecate `get_all` from `Header` because it is quite similar to `getall`, has a different syntax and is not available in the other multidict subclasses,
   which can easily lead to bugs.
+
+### Fixed
+
+- Fix case insensitive header retrieval.
+- Preserve custom settings attributes on the lazy global settings proxy and expose `Settings` from `lilya.conf`.
+- Accept read-only response header mappings without mutating the caller's input.
+- Preserve case-insensitive HTTP header behavior and duplicate-key `MultiDict` semantics with newer `multidict` releases, fixing multipart parsing and mixed-case header access.
+- Use Redis `SET` with an expiration option instead of deprecated `SETEX`.
 
 ### Removed
 
