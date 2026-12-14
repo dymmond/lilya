@@ -1,9 +1,4 @@
-import sys
-
-if sys.version_info >= (3, 11):
-    from typing import assert_type
-else:
-    from typing_extensions import assert_type
+from typing import assert_type
 
 from lilya.apps import Lilya
 from lilya.contrib.openapi.config import OpenAPIConfig

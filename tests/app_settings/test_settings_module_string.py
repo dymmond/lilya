@@ -1,11 +1,5 @@
 import os
-import sys
-from typing import Any
-
-if sys.version_info >= (3, 11):
-    from typing import assert_type
-else:
-    from typing_extensions import assert_type
+from typing import Any, assert_type
 
 from lilya.apps import ChildLilya
 from lilya.conf import get_settings, reload_settings, settings
