@@ -25,7 +25,7 @@ class EncoderProtocol(Protocol):
     def is_type(self, value: Any) -> bool:
         """Check if encoder is applicable for values this type"""
 
-    def serialize(self, value: Any) -> Any:
+    def serialize(self, value: Any, /) -> Any:
         """ "Prepare for serialization."""
 
 
@@ -92,10 +92,10 @@ class NamedTupleEncoder(EncoderProtocol, MoldingProtocol):
     def serialize(self, obj: Any) -> dict:
         return cast(dict, obj._asdict())
 
-    def encode(self, structure: type[Any], obj: Any) -> Any:
-        if isinstance(obj, dict):
-            return structure(**obj)
-        return structure(*obj)
+    def encode(self, structure: type[Any], value: Any) -> Any:
+        if isinstance(value, dict):
+            return structure(**value)
+        return structure(*value)
 
 
 class ModelDumpEncoder(EncoderProtocol, MoldingProtocol):
@@ -115,7 +115,7 @@ class ModelDumpEncoder(EncoderProtocol, MoldingProtocol):
 
 
 class EnumEncoder(Encoder):
-    name: str = "EnumEncoder"
+    name: str | None = "EnumEncoder"
     __encode__ = False
     __type__ = Enum
 
@@ -127,7 +127,7 @@ class EnumEncoder(Encoder):
 
 
 class PurePathEncoder(Encoder):
-    name: str = "PurePathEncoder"
+    name: str | None = "PurePathEncoder"
     __type__ = PurePath
 
     def serialize(self, obj: PurePath) -> str:
@@ -138,7 +138,7 @@ class PurePathEncoder(Encoder):
 
 
 class DateEncoder(Encoder):
-    name: str = "DateEncoder"
+    name: str | None = "DateEncoder"
     __type__ = date
 
     def serialize(self, obj: date | datetime) -> str:
@@ -152,7 +152,7 @@ class DateEncoder(Encoder):
 
 
 class BytesEncoder(Encoder):
-    name: str = "BytesEncoder"
+    name: str | None = "BytesEncoder"
     __type__ = (bytes, memoryview)
 
     def serialize(self, obj: bytes | memoryview) -> str:
@@ -163,7 +163,7 @@ class BytesEncoder(Encoder):
 
 
 class StructureEncoder(Encoder):
-    name: str = "StructureEncoder"
+    name: str | None = "StructureEncoder"
     __type__ = (list, set, frozenset, GeneratorType, tuple, deque)
 
     def is_type_structure(self, value: Any) -> bool:
@@ -177,7 +177,7 @@ class StructureEncoder(Encoder):
 
 
 class UUIDEncoder(Encoder):
-    name: str = "UUIDEncoder"
+    name: str | None = "UUIDEncoder"
     __type__ = UUID
 
     def serialize(self, obj: UUID) -> str:
@@ -188,7 +188,7 @@ class UUIDEncoder(Encoder):
 
 
 class TimedeltaEncoder(Encoder):
-    name: str = "TimedeltaEncoder"
+    name: str | None = "TimedeltaEncoder"
     __type__ = timedelta
 
     def serialize(self, obj: timedelta) -> float:
@@ -198,7 +198,7 @@ class TimedeltaEncoder(Encoder):
         return timedelta(seconds=float(value))
 
 
-DEFAULT_ENCODER_TYPES: deque[EncoderProtocol] = deque(
+DEFAULT_ENCODER_TYPES: deque[EncoderProtocol] = deque[EncoderProtocol](
     (
         DataclassEncoder(),
         NamedTupleEncoder(),

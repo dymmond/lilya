@@ -90,8 +90,12 @@ class WebSocketPath(BaseHandler, BasePath):
             wrap_permission(permission) for permission in permissions or []
         ]
 
-        self.before_request = before_request if before_request is not None else []
-        self.after_request = after_request if after_request is not None else []
+        self.before_request: list[Callable[..., Any]] = (
+            list(before_request) if before_request is not None else []
+        )
+        self.after_request: list[Callable[..., Any]] = (
+            list(after_request) if after_request is not None else []
+        )
 
         self._apply_controller_options()
 
@@ -110,8 +114,12 @@ class WebSocketPath(BaseHandler, BasePath):
         return self._signature
 
     @signature.setter
-    def signature(self, value: inspect.Signature) -> None:
-        self._signature = value
+    def signature(self, value: inspect.Signature | None) -> None:
+        if value is None:
+            if hasattr(self, "_signature"):
+                del self._signature
+        else:
+            self._signature = value
 
     def handle_signature(self) -> None:
         """
@@ -132,26 +140,26 @@ class WebSocketPath(BaseHandler, BasePath):
         Apply controller options to the path.
         """
         if hasattr(self.app, "__is_controller__"):
-            controller = self.app
-            if controller.permissions:  # type: ignore[attr-defined]
+            controller: Any = self.app
+            if controller.permissions:
                 self.wrapped_permissions.extend(
-                    [wrap_permission(permission) for permission in controller.permissions]  # type: ignore[attr-defined]
+                    [wrap_permission(permission) for permission in controller.permissions]
                 )
 
-            if controller.middleware:  # type: ignore[attr-defined]
-                self.middleware.extend([wrap_middleware(mid) for mid in controller.middleware])  # type: ignore[attr-defined]
+            if controller.middleware:
+                self.middleware.extend([wrap_middleware(mid) for mid in controller.middleware])
 
-            if controller.exception_handlers:  # type: ignore[attr-defined]
-                self.exception_handlers.update(controller.exception_handlers)  # type: ignore[attr-defined]
+            if controller.exception_handlers:
+                self.exception_handlers.update(controller.exception_handlers)
 
-            if controller.dependencies and self.dependencies:  # type: ignore[attr-defined]
-                self.dependencies.update(controller.dependencies)  # type: ignore[attr-defined]
+            if controller.dependencies and self.dependencies:
+                self.dependencies.update(controller.dependencies)
 
-            if controller.before_request:  # type: ignore[attr-defined]
-                self.before_request.extend(controller.before_request)  # type: ignore[attr-defined]
+            if controller.before_request:
+                self.before_request.extend(controller.before_request)
 
-            if controller.after_request:  # type: ignore[attr-defined]
-                self.after_request.extend(controller.after_request)  # type: ignore[attr-defined]
+            if controller.after_request:
+                self.after_request.extend(controller.after_request)
 
     def _apply_middleware(self, middleware: Sequence[DefineMiddleware] | None) -> None:
         """

@@ -272,20 +272,20 @@ class Header(CIMultiDict[str], MultiDict[str]):
         """For compatibility with ASGI - returns encoded tuples instead of keys."""
         return self.encoded_multi_items()
 
-    def __contains__(self, item: object) -> bool:
+    def __contains__(self, key: object) -> bool:
         # required by palfrey which assumes the headers are a container like list.
         # elaborate for generic use
-        if isinstance(item, bytes):
-            item = item.decode("utf-8", errors="surrogateescape")
-        if isinstance(item, str):
-            return super().__contains__(item)
+        if isinstance(key, bytes):
+            key = key.decode("utf-8", errors="surrogateescape")
+        if isinstance(key, str):
+            return super().__contains__(key)
         # Handle tuple case
-        if not isinstance(item, tuple) or len(item) != 2:
+        if not isinstance(key, tuple) or len(key) != 2:
             return False
         try:
             k, v = (
                 x if isinstance(x, str) else x.decode("utf8", errors="surrogateescape")
-                for x in item
+                for x in key
             )
         except (ValueError, AttributeError):
             return False

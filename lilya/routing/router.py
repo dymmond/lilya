@@ -153,7 +153,9 @@ class BaseRouter:
         else:
             self.middleware = middleware or []
 
-        self.permissions = permissions if permissions is not None else []
+        self.permissions: list[DefinePermission] = (
+            list(permissions) if permissions is not None else []
+        )
         self.settings_module = settings_module
         self.middleware_stack = self.app
         self.permission_started = False

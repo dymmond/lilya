@@ -51,15 +51,12 @@ from lilya.responses import JSONResponse
 from lilya.routing import Path
 from lilya.params import Query
 
+
 async def read_item(item_id: int, q: str | None = Query(default=None)):
     return JSONResponse({"item_id": item_id, "q": q})
 
-app = Lilya(
-    routes=[
-        Path("/items/{item_id}", handler=read_item)
-    ]
-)
 
+app = Lilya(routes=[Path("/items/{item_id}", handler=read_item)])
 ```
 
 instead of attempting to magically inject them:
@@ -69,7 +66,6 @@ instead of attempting to magically inject them:
 # without using Query() or manually accessing request.query_params
 async def read_item(item_id: int, q: str | None = None):
     return JSONResponse({"item_id": item_id, "q": q})
-
 ```
 
 ## Pydantic Models and Body Validation
@@ -83,10 +79,12 @@ from lilya.requests import Request
 from lilya.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+
 class Item(BaseModel):
     name: str
     description: str | None = None
     price: float = Field(gt=0)
+
 
 async def create_item(request: Request):
     data = await request.json()
@@ -95,7 +93,6 @@ async def create_item(request: Request):
     item = Item.model_validate(data)
 
     return JSONResponse(item.model_dump())
-
 ```
 
 If instead you are expecting auto-validation in the signature, then you must enable the `infer_body` setting, but be aware that this is an opt-in feature and not the default behavior.
@@ -187,12 +184,15 @@ When you need to serialize data or filter out sensitive information, run your da
 from lilya.responses import Ok
 from pydantic import BaseModel
 
+
 class InternalItem(BaseModel):
     name: str
     secret_key: str
 
+
 class PublicItem(BaseModel):
     name: str
+
 
 async def get_item():
     db_item = InternalItem(name="Foo", secret_key="supersecret")
@@ -202,7 +202,6 @@ async def get_item():
 
     # Return an explicit Lilya response
     return Ok(public_item.model_dump())
-
 ```
 
 If the `settings.infer_body` is enabled, you can also return the Pydantic model instance directly, and Lilya will use the registered encoder to serialize it.
@@ -232,8 +231,10 @@ from lilya.apps import Lilya
 from lilya.responses import Ok
 from lilya.routing import Router, Path, Include
 
+
 async def list_items():
     return Ok([])
+
 
 # Define the router without prefixes
 router = Router(
@@ -243,12 +244,7 @@ router = Router(
 )
 
 # In main.py, apply the namespace in the Include definition
-app = Lilya(
-    routes=[
-        Include("/items", app=router, namespace="items")
-    ]
-)
-
+app = Lilya(routes=[Include("/items", app=router, namespace="items")])
 ```
 
 Here is the fully corrected and properly documented section for **Dependency Injection and Reusability** in Lilya.
@@ -276,27 +272,27 @@ from lilya.responses import Ok
 from lilya.routing import Path
 from lilya.dependencies import Provide, Provides
 
+
 # 1. The dependency factory
 def get_pagination(request: Request) -> dict:
     offset = int(request.query_params.get("offset", 0))
     limit = int(request.query_params.get("limit", 100))
     return {"offset": offset, "limit": limit}
 
+
 # 2. Inject the dependency into the handler using `Provides()`
 async def read_items(pagination: dict = Provides()):
     return Ok(pagination)
 
+
 # 3. Register the dependency using `Provide` at the App/Router level
 app = Lilya(
-    routes=[
-        Path("/items/", handler=read_items)
-    ],
+    routes=[Path("/items/", handler=read_items)],
     dependencies={
         # Registered globally, available to any handler requesting `pagination`
         "pagination": Provide(get_pagination)
-    }
+    },
 )
-
 ```
 
 By defining dependencies at the routing level, Lilya makes it trivial to override them globally, per sub-application (`Include`), or during testing without modifying the underlying business logic.
@@ -314,19 +310,19 @@ from lilya.dependencies import Depends, inject
 from lilya.responses import Ok
 from lilya.routing import Path
 
+
 # A standard dependency
 def get_db_session():
     return {"db": "connected"}
+
 
 # Use @inject to auto-resolve Depends() at call time
 @inject
 async def get_users(session: dict = Depends(get_db_session)):
     return Ok({"status": session["db"], "users": []})
 
-routes = [
-    Path("/users/", handler=get_users)
-]
 
+routes = [Path("/users/", handler=get_users)]
 ```
 
 another example:
@@ -336,13 +332,16 @@ from lilya.dependencies import Depends, inject
 from lilya.responses import Ok
 from lilya.routing import Path
 
+
 def get_db_session():
     return {"db": "connected"}
+
 
 # 1. OUTSIDE a handler: Use @inject to resolve Depends()
 @inject
 def perform_db_task(session: dict = Depends(get_db_session)):
     return session["db"]
+
 
 # 2. INSIDE a handler: Lilya resolves Depends() natively (NO @inject needed)
 async def get_users(session: dict = Depends(get_db_session)):
@@ -350,9 +349,8 @@ async def get_users(session: dict = Depends(get_db_session)):
     task_status = perform_db_task()
     return Ok({"status": session["db"], "task": task_status})
 
-routes = [
-    Path("/users/", handler=get_users)
-]
+
+routes = [Path("/users/", handler=get_users)]
 ```
 
 **Key differences to remember:**
@@ -367,16 +365,17 @@ Use `async` handlers only when fully certain that the logic called inside is com
 ```python
 from lilya.responses import Ok
 
+
 # Use async def when calling async code
 async def read_async_items():
     data = await some_async_library.fetch_items()
     return Ok(data)
 
+
 # Use plain def when calling blocking/sync code
 def read_sync_items():
     data = some_blocking_library.fetch_items()
     return Ok(data)
-
 ```
 
 Lilya natively executes standard synchronous `def` functions in a separate threadpool so they don't block the ASGI event loop.
@@ -402,18 +401,20 @@ from lilya.requests import Request
 from lilya.responses import Ok
 from lilya.routing import Path
 
+
 async def list_items():
     return Ok([])
+
 
 async def create_item(request: Request):
     data = await request.json()
     return Ok(data)
 
+
 routes = [
     Path("/items/", handler=list_items, methods=["GET"]),
     Path("/items/", handler=create_item, methods=["POST"]),
 ]
-
 ```
 
 instead of this:
@@ -424,6 +425,7 @@ from lilya.requests import Request
 from lilya.responses import Ok
 from lilya.routing import Path
 
+
 async def handle_items(request: Request):
     if request.method == "GET":
         return Ok([])
@@ -431,8 +433,8 @@ async def handle_items(request: Request):
         data = await request.json()
         return Ok(data)
 
+
 routes = [
     Path("/items/", handler=handle_items, methods=["GET", "POST"]),
 ]
-
 ```
