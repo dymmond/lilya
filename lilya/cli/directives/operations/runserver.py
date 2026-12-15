@@ -97,7 +97,7 @@ async def runserver(
 
     Alternatively, if none is passed, Lilya will perform the application discovery.
 
-    It is strongly advised not to run this command in any pther environment but developmentyping.
+    It is strongly advised not to run this command in any other environment but development.
     This was designed to facilitate the development environment and should not be used in pr
 
     How to run: `lilya runserver`
