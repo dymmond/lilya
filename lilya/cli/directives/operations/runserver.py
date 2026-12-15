@@ -39,7 +39,7 @@ def get_app_tree(module_paths: list[Path], discovery_file: str) -> Tree:
 
 
 @command
-def runserver(
+async def runserver(
     path: Annotated[str | None, Argument(help="Path to the application.", required=False)],
     *,
     port: Annotated[
@@ -97,7 +97,7 @@ def runserver(
 
     Alternatively, if none is passed, Lilya will perform the application discovery.
 
-    It is strongly advised not to run this command in any pther environment but developmentyping.
+    It is strongly advised not to run this command in any other environment but development.
     This was designed to facilitate the development environment and should not be used in pr
 
     How to run: `lilya runserver`
