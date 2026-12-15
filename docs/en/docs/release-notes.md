@@ -1,5 +1,30 @@
 # Release Notes
 
+## 0.31.0
+
+### Fixed
+
+- Fix directive discovery when Lilya is found in a searched subfolder.
+- Typings.
+
+### Changed
+
+- Switch to the extracted directives logic of sayer.
+- Rename `application_directives` to `custom_directives`.
+- Rename `list` to `directives`.
+- Deprecate `list` directive name.
+- Remove `get_encoder_name`, enforce `name` attribute on implementers of the `MoldingProtocol` and `EncoderProtocol`.
+- `ImportError` when creating a `MsgSpecResponse` or `YamlResponse` when the required library is not available.
+
+### Removed
+
+- `DirectiveParser` stub.
+
+### Breaking
+
+- Implementers of the `MoldingProtocol` and `EncoderProtocol` are now required to provide a `name` attribute.
+- `get_encoder_name` was removed.
+
 ## 0.30.0
 
 ### Added
