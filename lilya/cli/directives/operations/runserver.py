@@ -1,6 +1,6 @@
 from __future__ import annotations
-import asyncio
 
+import asyncio
 import os
 import sys
 from pathlib import Path
@@ -223,16 +223,18 @@ async def runserver(
             # Use import path string for reload/workers compatibility
             app_to_run = app_target
 
-        await asyncio.to_thread(cast(Any, palfrey).run(
-            # in case of no reload and workers, we might end up initializing twice when
-            # using a function, so use app instead
-            config_or_app=app_to_run,
-            port=port,
-            host=host,
-            reload=reload,
-            lifespan=cast(Any, lifespan),
-            log_level=log_level,
-            proxy_headers=proxy_headers,
-            workers=workers,
-            log_config=get_log_config(),
-        ))
+        await asyncio.to_thread(
+            cast(Any, palfrey).run(
+                # in case of no reload and workers, we might end up initializing twice when
+                # using a function, so use app instead
+                config_or_app=app_to_run,
+                port=port,
+                host=host,
+                reload=reload,
+                lifespan=cast(Any, lifespan),
+                log_level=log_level,
+                proxy_headers=proxy_headers,
+                workers=workers,
+                log_config=get_log_config(),
+            )
+        )
