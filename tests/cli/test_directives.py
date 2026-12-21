@@ -44,23 +44,25 @@ def create_folders():
         pass
 
 
-def test_list_directives_no_app(create_folders):
+def test_list_directives_no_app(create_folders, subtests):
     (o, e, ss) = run_cmd("tests.cli.main:app", "lilya directives", is_app=False)
     assert ss == 0
 
     for directive in FOUND_DIRECTIVES:
-        assert directive in str(o)
+        with subtests.test(directive):
+            assert directive in str(o)
 
 
-def test_list_directives_with_app(create_folders):
+def test_list_directives_with_app(create_folders, subtests):
     (o, e, ss) = run_cmd("tests.cli.main:app", "lilya directives")
     assert ss == 0
 
     for directive in FOUND_DIRECTIVES:
-        assert directive in str(o)
+        with subtests.test(directive):
+            assert directive in str(o)
 
 
-def test_list_directives_with_flag(create_folders):
+def test_list_directives_with_flag(create_folders, subtests):
     original_path = os.path.dirname(os.path.abspath(__file__))
     run_cmd("tests.cli.main:app", "lilya createproject myproject")
 
@@ -75,6 +77,7 @@ def test_list_directives_with_flag(create_folders):
     assert ss == 0
 
     for directive in FOUND_DIRECTIVES:
-        assert directive in str(o)
+        with subtests.test(directive):
+            assert directive in str(o)
 
     assert "createsuperuser" in str(o)

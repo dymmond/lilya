@@ -389,7 +389,7 @@ class BaseLilya:
             raise RuntimeError("Middlewares cannot be added once the application has started.")
         self._fast_http = False
         self._fast_route = None
-        self.custom_middleware.insert(0, DefineMiddleware(middleware, *args, **kwargs))  # type: ignore[attr-defined]
+        self.custom_middleware.insert(0, DefineMiddleware(middleware, *args, **kwargs))
 
     def add_permission(
         self, permission: type[PermissionProtocol[P]], *args: P.args, **kwargs: P.kwargs
