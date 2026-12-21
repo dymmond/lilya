@@ -1,4 +1,5 @@
 from __future__ import annotations
+import asyncio
 
 import os
 import sys
@@ -222,7 +223,7 @@ async def runserver(
             # Use import path string for reload/workers compatibility
             app_to_run = app_target
 
-        cast(Any, palfrey).run(
+        await asyncio.to_thread(cast(Any, palfrey).run(
             # in case of no reload and workers, we might end up initializing twice when
             # using a function, so use app instead
             config_or_app=app_to_run,
@@ -234,4 +235,4 @@ async def runserver(
             proxy_headers=proxy_headers,
             workers=workers,
             log_config=get_log_config(),
-        )
+        ))
