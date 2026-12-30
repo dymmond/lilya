@@ -1522,7 +1522,7 @@ class MessagePackResponse(Response):
     media_type = "application/x-msgpack"
 
     def __new__(cls) -> MessagePackResponse:
-        if yaml is None:
+        if msgpack is None:
             raise ImportError("`msgpack` library not found.")
         return super().__new__(cls)
 
