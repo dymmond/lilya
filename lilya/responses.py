@@ -533,7 +533,7 @@ class RedirectResponse(Response):
 
 class StreamingResponse(Response):
     body_iterator: AsyncContentStream
-    deduce_media_type_from_body: bool = False  # ty: ignore[incompatible-mutable-override]
+    deduce_media_type_from_body: bool = False
 
     def __init__(
         self,
@@ -643,7 +643,7 @@ class EventStreamResponse(Response):
     DEFAULT_PING_INTERVAL = 15
     DEFAULT_SEPARATOR = "\n"
     media_type = "text/event-stream"
-    deduce_media_type_from_body: bool = False  # ty: ignore[incompatible-mutable-override]
+    deduce_media_type_from_body: bool = False
 
     def __init__(
         self,
@@ -990,7 +990,7 @@ class EventStreamResponse(Response):
 
 class FileResponse(DispositionResponse):
     chunk_size = 64 * 1024
-    deduce_media_type_from_body: bool = False  # ty: ignore[incompatible-mutable-override]
+    deduce_media_type_from_body: bool = False
 
     def __init__(
         self,
@@ -1515,7 +1515,7 @@ class YAMLResponse(Response):
         """
         if content is None:
             return b""
-        return yaml.safe_dump(content, sort_keys=False).encode(self.charset)  # ty: ignore[missing-union-attribute]
+        return yaml.safe_dump(content, sort_keys=False).encode(self.charset)
 
 
 class MessagePackResponse(Response):
@@ -1532,7 +1532,7 @@ class MessagePackResponse(Response):
         """
         if content is None:
             return b""
-        return msgpack.packb(content, use_bin_type=True)  # ty: ignore[missing-union-attribute]
+        return msgpack.packb(content, use_bin_type=True)
 
 
 class NDJSONResponse(StreamingResponse):

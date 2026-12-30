@@ -41,7 +41,7 @@ from lilya.websockets import WebSocket
 
 websocket = WebSocket(scope, receive, send)
 
-websocket.headers['sec-websocket-version']
+websocket.headers["sec-websocket-version"]
 ```
 
 #### Query Params
@@ -54,7 +54,7 @@ from lilya.websockets import WebSocket
 
 websocket = WebSocket(scope, receive, send)
 
-websocket.query_params['search']
+websocket.query_params["search"]
 ```
 
 #### Path Params
@@ -66,7 +66,7 @@ from lilya.websockets import WebSocket
 
 websocket = WebSocket(scope, receive, send)
 
-websocket.path_params['username']
+websocket.path_params["username"]
 ```
 
 #### Auth, user and session

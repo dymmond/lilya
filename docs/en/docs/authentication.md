@@ -71,9 +71,8 @@ Permissions are enforced using an endpoint decorator that ensures the incoming r
 from lilya.authentication import requires
 
 
-@requires('authenticated')
-async def dashboard():
-    ...
+@requires("authenticated")
+async def dashboard(): ...
 ```
 
 You can include either one or multiple required scopes:
@@ -82,9 +81,8 @@ You can include either one or multiple required scopes:
 from lilya.authentication import requires
 
 
-@requires(['authenticated', 'admin'])
-async def dashboard():
-    ...
+@requires(["authenticated", "admin"])
+async def dashboard(): ...
 ```
 
 By default, a 403 response is returned when permissions are not granted. However, you may want to customize this behavior to prevent revealing information about the URL structure to unauthenticated users.
@@ -93,9 +91,8 @@ By default, a 403 response is returned when permissions are not granted. However
 from lilya.authentication import requires
 
 
-@requires(['authenticated', 'admin'], status_code=404)
-async def dashboard():
-    ...
+@requires(["authenticated", "admin"], status_code=404)
+async def dashboard(): ...
 ```
 
 !!! Note
@@ -106,13 +103,11 @@ async def dashboard():
 from lilya.authentication import requires
 
 
-async def homepage():
-    ...
+async def homepage(): ...
 
 
-@requires('authenticated', redirect='homepage')
-async def dashboard():
-    ...
+@requires("authenticated", redirect="homepage")
+async def dashboard(): ...
 ```
 
 When redirecting users, the destination page will include the original URL they requested in the `next` query parameter:
@@ -122,9 +117,8 @@ from lilya.authentication import requires
 from lilya.responses import RedirectResponse
 
 
-@requires('authenticated', redirect='login')
-async def admin():
-    ...
+@requires("authenticated", redirect="login")
+async def admin(): ...
 
 
 async def login(request):
@@ -147,8 +141,7 @@ from lilya.controllers import Controller
 
 class Dashboard(Controller):
     @requires("authenticated")
-    async def get(self, request):
-        ...
+    async def get(self, request): ...
 ```
 
 ## Custom authentication error responses
@@ -166,9 +159,12 @@ from lilya.responses import JSONResponse
 def on_auth_error(request: Request, exc: Exception):
     return JSONResponse({"error": str(exc)}, status_code=401)
 
+
 app = Lilya(
     middleware=[
-        DefineMiddleware(AuthenticationMiddleware, backend=BasicAuthBackend(), on_error=on_auth_error),
+        DefineMiddleware(
+            AuthenticationMiddleware, backend=BasicAuthBackend(), on_error=on_auth_error
+        ),
     ],
 )
 ```
@@ -184,9 +180,11 @@ from lilya.middleware.authentication import AuthenticationMiddleware
 from lilya.requests import Request
 from lilya.responses import JSONResponse
 
+
 class DenyAll(AuthenticationBackend):
     async def authenticate(self, connection: Connection) -> AuthResult | None:
         raise AuthenticationError()
+
 
 app = Lilya(
     middleware=[

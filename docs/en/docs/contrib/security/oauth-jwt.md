@@ -209,10 +209,7 @@ Advanced usage of JWT tokens often involves scopes, which define specific permis
 2. **Include Scopes in JWT**: When generating a token, include the relevant scopes in the payload. For example:
 
    ```python
-   jwt_payload = {
-       "sub": "username:johndoe",
-       "scopes": ["read:posts", "write:posts"]
-   }
+   jwt_payload = {"sub": "username:johndoe", "scopes": ["read:posts", "write:posts"]}
    ```
 
 3. **Check Scopes During Authorization**: In your API, when processing requests, you can check if the JWT token includes the necessary scopes for the requested action.
@@ -222,6 +219,7 @@ Advanced usage of JWT tokens often involves scopes, which define specific permis
    ```python
    def has_scope(required_scope: str, token_scopes: list) -> bool:
        return required_scope in token_scopes
+
 
    token_scopes = decoded_token.get("scopes", [])
    if not has_scope("write:posts", token_scopes):

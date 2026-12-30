@@ -243,11 +243,14 @@ store: dict[str, str] = {}
 command_bus = CommandBus()
 query_bus: QueryBus[str | None] = QueryBus()
 
+
 def handle_create(cmd: CreateUser) -> None:
     store[cmd.user_id] = cmd.email
 
+
 def handle_get(q: GetUserEmail) -> str | None:
     return store.get(q.user_id)
+
 
 command_bus.register(CreateUser, handle_create)
 query_bus.register(GetUserEmail, handle_get)
@@ -261,9 +264,7 @@ query_bus.register(GetUserEmail, handle_get)
 async def create_user(request: Request):
     data = await request.json()
 
-    await command_bus.dispatch(
-        CreateUser(user_id=data["user_id"], email=data["email"])
-    )
+    await command_bus.dispatch(CreateUser(user_id=data["user_id"], email=data["email"]))
     return JSONResponse({"status": "created"}, status_code=201)
 ```
 
@@ -335,9 +336,11 @@ CQRS buses support **middleware pipelines**, similar to HTTP middleware but scop
 from lilya.logging import logger
 from lilya.contrib.cqrs import CommandBus
 
+
 async def logging_middleware(message, next):
     logger.info("Handling %s", type(message).__name__)
     return await next(message)
+
 
 command_bus = CommandBus(middleware=[logging_middleware])
 ```
@@ -363,17 +366,17 @@ from lilya.contrib.cqrs import command, query
 ```python
 from lilya.contrib.cqrs import command
 
+
 @command(CreateUser)
-def handle_create(cmd: CreateUser) -> None:
-    ...
+def handle_create(cmd: CreateUser) -> None: ...
 ```
 
 ```python
 from lilya.contrib.cqrs import query
 
+
 @query(GetUserEmail)
-def handle_get(q: GetUserEmail) -> str | None:
-    ...
+def handle_get(q: GetUserEmail) -> str | None: ...
 ```
 
 This is convenient, but **explicit buses are recommended** for larger systems to avoid global coupling.

@@ -304,7 +304,7 @@ verify_docs = "python scripts/verify_docs_src.py"
 [tool.hatch.envs.hatch-static-analysis]
 # disables custom ruff rules, required to align with pre-commit
 config-path = "none"
-dependencies = ["ruff==0.12.2"]
+dependencies = ["ruff==0.17.8"]
 
 [tool.hatch.envs.hatch-test]
 features = ['testing', "cli"]

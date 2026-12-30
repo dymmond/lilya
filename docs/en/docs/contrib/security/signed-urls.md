@@ -121,8 +121,10 @@ from lilya.contrib.security.signed_urls import SignedRedirect, SignedURLGenerato
 
 signer = SignedURLGenerator("supersecret")
 
+
 async def go():
     return SignedRedirect("https://example.com/secure", signer, expires_in=300)
+
 
 app = Lilya(routes=[Path("/redirect", go)])
 ```
@@ -148,8 +150,10 @@ from lilya.routing import Path
 
 signer = SignedURLGenerator(secret_key="global-key")
 
+
 async def redirect_endpoint(signer=Provides()):
     return SignedRedirect("https://example.com/profile", signer, expires_in=120)
+
 
 app = Lilya(
     dependencies={"signer": Provide(lambda: signer, scope="GLOBAL")},
@@ -166,15 +170,19 @@ from lilya.apps import Lilya
 from lilya.routing import Path
 from lilya.contrib.security.signed_urls import SignedURLGenerator
 from lilya.dependencies import Provide, Provides
+
 created = []
+
 
 def factory():
     signer = SignedURLGenerator(secret_key="per-app-key")
     created.append(signer)
     return signer
 
+
 async def endpoint(signer=Provides()):
     return {"signed": signer.sign("https://example.com/app", expires_in=30)}
+
 
 sub1 = Lilya(dependencies={"signer": Provide(factory, scope="APP")}, routes=[Path("/a", endpoint)])
 sub2 = Lilya(dependencies={"signer": Provide(factory, scope="APP")}, routes=[Path("/b", endpoint)])
@@ -192,16 +200,20 @@ from lilya.contrib.security.signed_urls import SignedURLGenerator
 from lilya.dependencies import Provide, Provides
 from lilya.enums import Scope
 
+
 def global_factory():
     return SignedURLGenerator("global-secret")
 
+
 def request_factory():
     return SignedURLGenerator("request-secret")
+
 
 async def endpoint(global_signer=Provides(), req_signer=Provides()):
     u1 = global_signer.sign("https://example.com/a", expires_in=30)
     u2 = req_signer.sign("https://example.com/b", expires_in=30)
     return {"valid1": global_signer.verify(u1), "valid2": req_signer.verify(u2)}
+
 
 app = Lilya(
     dependencies={
@@ -243,15 +255,18 @@ from lilya.routing import Path
 
 signer = SignedURLGenerator("media-secret")
 
+
 async def generate_link(signer=Provides()):
     signed = signer.sign("https://cdn.example.com/private/video.mp4", expires_in=300)
     return {"download_url": signed}
+
 
 async def serve_file(request):
     url = str(request.url)
     if not signer.verify(url):
         return {"error": "Link expired or invalid"}, 403
     return FileResponse("/data/private/video.mp4")
+
 
 app = Lilya(
     dependencies={"signer": Provide(lambda: signer, scope="GLOBAL")},

@@ -459,11 +459,7 @@ The `OpenAPIConfig` model encapsulates all settings that control how Lilya gener
 * **Type**:
 
   ```python
-  {
-      "name": str,
-      "url": str,
-      "email": str
-  }  # or None
+  {"name": str, "url": str, "email": str}  # or None
   ```
 * **Default**:
 
@@ -513,10 +509,7 @@ The `OpenAPIConfig` model encapsulates all settings that control how Lilya gener
 * **Type**:
 
   ```python
-  {
-      "name": str,
-      "url": str
-  }  # or None
+  {"name": str, "url": str}  # or None
   ```
 * **Default**: `None`
 * **Usage**:

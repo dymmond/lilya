@@ -130,7 +130,7 @@ def extractor_app_name(directive_tuple: DirectiveTuple) -> str:
     if directive_tuple[0].__name__.startswith("lilya.cli.directives.operations"):
         return "lilya"
     # is an __init__
-    if Path(directive_tuple.module.__spec__.origin).stem == "__init__":  # ty: ignore[missing-union-attribute]
+    if Path(directive_tuple.module.__spec__.origin).stem == "__init__":
         return (
             directive_tuple.relative.parts[0]
             if len(directive_tuple.relative.parts) > 2

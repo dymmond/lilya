@@ -391,6 +391,7 @@ Most users will consume this feature through Lilya endpoints, not through standa
 ```python
 from lilya.contrib.ai import AI
 
+
 @app.post("/rewrite", dependencies={"ai": AI})
 async def rewrite(ai: AI):
     result = await ai.prompt(
@@ -412,6 +413,7 @@ In a real application, the prompt usually comes from the request body, query, or
 
 ```python
 from lilya.contrib.ai import AI, ChatMessage
+
 
 @app.post("/support/reply", dependencies={"ai": AI})
 async def draft_support_reply(ai: AI, request):
@@ -439,6 +441,7 @@ Most real AI features combine user input with business context from your own sys
 
 ```python
 from lilya.contrib.ai import AI, ChatMessage
+
 
 @app.get("/accounts/{account_id}/health-summary", dependencies={"ai": AI})
 async def account_health_summary(account_id: str, ai: AI):
@@ -495,6 +498,7 @@ Use the `AI` dependency to inject the configured `AIClient` into handlers.
 
 ```python
 from lilya.contrib.ai import AI, ChatMessage
+
 
 @app.post("/summary", dependencies={"ai": AI})
 async def generate_summary(ai: AI):
@@ -657,6 +661,7 @@ async for chunk in client.stream_chat(
 ```python
 from lilya.responses import StreamingResponse
 
+
 @app.get("/stream", dependencies={"ai": AI})
 async def stream_answer(ai: AI):
     async def body():
@@ -673,6 +678,7 @@ For browser-like consumers, you will often want newline-delimited chunks or SSE-
 
 ```python
 from lilya.responses import StreamingResponse
+
 
 @app.get("/chat/stream", dependencies={"ai": AI})
 async def chat_stream(ai: AI):
@@ -736,8 +742,7 @@ async def summarize_ticket(ticket_id: str, ai: AI):
     """
 
     result = await ai.prompt(
-        "Summarize this ticket in two bullets and add one likely next action:\\n\\n"
-        f"{ticket_text}"
+        f"Summarize this ticket in two bullets and add one likely next action:\\n\\n{ticket_text}"
     )
     return {"ticket_id": ticket_id, "summary": result.text}
 ```

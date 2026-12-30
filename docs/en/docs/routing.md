@@ -605,12 +605,11 @@ Paths can use templating style for path components. The path params are only app
 **Remember that there are [two ways of handling with the path parameters](#auto-discovering-the-parameters)**.
 
 ```python
-async def customer(customer_id: Union[int, str]) -> None:
-    ...
+async def customer(customer_id: Union[int, str]) -> None: ...
 
 
-async def floating_point(number: float) -> None:
-    ...
+async def floating_point(number: float) -> None: ...
+
 
 Path("/customers/{customer_id}/example", handler=customer)
 Path("/floating/{number:float}", handler=customer)
@@ -631,9 +630,9 @@ Lilya provides some default path transformers.
 As per standard, the transformers are used by prefixing them with a colon:
 
 ```python
-Path('/customers/{customer_id:int}', handler=customer)
-Path('/floating-point/{number:float}', handler=floating_point)
-Path('/uploaded/{rest_of_path:path}', handler=uploaded)
+Path("/customers/{customer_id:int}", handler=customer)
+Path("/floating-point/{number:float}", handler=floating_point)
+Path("/uploaded/{rest_of_path:path}", handler=uploaded)
 ```
 
 !!! Note
@@ -650,7 +649,7 @@ If a need for a different transformer that is not defined or available, you can 
 With the custom transformer created you can now use it.
 
 ```python
-Path('/network/{address:ipaddress}', handler=network)
+Path("/network/{address:ipaddress}", handler=network)
 ```
 
 ## Middleware, exception Handlers and permissions

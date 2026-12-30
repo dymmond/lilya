@@ -207,7 +207,7 @@ where people do not require the use of the `g`. **You will need to import it int
 from lilya.middleware import DefineMiddleware
 from lilya.middleware.global_context import LifespanGlobalContextMiddleware
 
-DefineMiddleware(LifespanGlobalContextMiddleware),
+(DefineMiddleware(LifespanGlobalContextMiddleware),)
 ```
 
 ### Fixed
@@ -725,7 +725,7 @@ def get_db():
 
 
 @inject
-def get_db_session(db = Depends(get_db)) -> Any:
+def get_db_session(db=Depends(get_db)) -> Any:
     return db
 ```
 
@@ -1873,6 +1873,7 @@ from lilya.conf import settings
 from lilya.conf.global_settings import Settings
 from lilya.responses import Ok
 from lilya.routing import Include, Path
+
 
 async def home():
     title = getattr(settings, "title", "Lilya")

@@ -94,7 +94,7 @@ from lilya.requests import Request
 
 request = Request(scope)
 
-request.headers['content-type']
+request.headers["content-type"]
 ```
 
 #### Query Params
@@ -107,7 +107,7 @@ from lilya.requests import Request
 
 request = Request(scope)
 
-request.query_params['search']
+request.query_params["search"]
 ```
 
 #### Path Params
@@ -119,7 +119,7 @@ from lilya.requests import Request
 
 request = Request(scope)
 
-request.path_params['username']
+request.path_params["username"]
 ```
 
 #### Client Address
@@ -144,7 +144,7 @@ from lilya.requests import Request
 
 request = Request(scope)
 
-request.cookies.get('a-cookie')
+request.cookies.get("a-cookie")
 ```
 
 #### Body

@@ -63,6 +63,7 @@ setup_mail(app, backend=settings.MAIL_BACKEND, template_dir=settings.MAIL_TEMPLA
 ```python
 from lilya.contrib.mail import EmailMessage
 
+
 async def signup_handler(request):
     mailer = request.app.state.mailer
     msg = EmailMessage(
@@ -82,6 +83,7 @@ async def signup_handler(request):
 from lilya.apps import Lilya
 
 app = Lilya()
+
 
 @app.get("/welcome")
 async def send_welcome(request):
@@ -198,6 +200,7 @@ import httpx2
 from lilya.contrib.mail.backends.base import BaseMailBackend
 from lilya.contrib.mail.message import EmailMessage
 
+
 class MailgunBackend(BaseMailBackend):
     def __init__(self, api_key: str, domain: str) -> None:
         self.api_key = api_key
@@ -225,6 +228,7 @@ import httpx2
 from lilya.contrib.mail.backends.base import BaseMailBackend
 from lilya.contrib.mail.message import EmailMessage
 
+
 class BrevoBackend(BaseMailBackend):
     def __init__(self, api_key: str) -> None:
         self.api_key = api_key
@@ -250,6 +254,7 @@ class BrevoBackend(BaseMailBackend):
 import httpx2
 from lilya.contrib.mail.backends.base import BaseMailBackend
 from lilya.contrib.mail.message import EmailMessage
+
 
 class MailchimpBackend(BaseMailBackend):
     def __init__(self, api_key: str) -> None:
@@ -335,6 +340,7 @@ With your `app` from Lilya you can do now this:
 from lilya.responses import JSONResponse
 from lilya.requests import Request
 
+
 @app.post("/signup")
 async def signup(request: Request) -> JSONResponse:
     data = await request.json()
@@ -363,6 +369,7 @@ async def signup(request: Request) -> JSONResponse:
 
   ```python
   from lilya.contrib.mail.backends.console import ConsoleBackend
+
   setup_mail(app, backend=ConsoleBackend())
   ```
 
@@ -370,6 +377,7 @@ async def signup(request: Request) -> JSONResponse:
 
   ```python
   from lilya.contrib.mail.backends.inmemory import InMemoryBackend
+
   setup_mail(app, backend=InMemoryBackend())
   ```
 
@@ -427,6 +435,7 @@ from lilya.contrib.mail.dependencies import Mail
 from lilya.contrib.mail import EmailMessage
 from lilya.routing import Path
 
+
 async def send_welcome(mailer: Mail) -> JSONResponse:
     msg = EmailMessage(
         subject="Welcome!",
@@ -437,12 +446,9 @@ async def send_welcome(mailer: Mail) -> JSONResponse:
     return JSONResponse({"status": "sent"})
 
 
-app = Lilya(routes=[
-    Path("/welcome", send_welcome, methods=["POST"], dependencies={
-        "mailer": Mail
-    })
-])
-
+app = Lilya(
+    routes=[Path("/welcome", send_welcome, methods=["POST"], dependencies={"mailer": Mail})]
+)
 ```
 
 !!! Check
@@ -471,15 +477,19 @@ from lilya.apps import Lilya
 from lilya.dependencies import Provide
 from lilya.contrib.mail.dependencies import Mail
 
+
 class FakeMailer:
     def __init__(self):
         self.sent = []
+
     async def send(self, message):
         self.sent.append(message)
+
 
 app = Lilya()
 fake = FakeMailer()
 FakeMail = Provide(lambda request: fake)
+
 
 @app.post("/test", dependencies={"mailer": FakeMail})
 async def test_handler(mailer: Mail):
@@ -498,6 +508,7 @@ Because `Mail` is a normal dependency, you can also use it inside background tas
 ```python
 from lilya.background import Task
 
+
 @app.post("/signup", dependencies={"mailer": Mail})
 async def signup(user: dict, mailer: Mail):
     async def send_welcome():
@@ -507,6 +518,7 @@ async def signup(user: dict, mailer: Mail):
             template_html="welcome.html",
             context={"name": user["name"]},
         )
+
     return {"ok": True, "background": Task(send_welcome)}
 ```
 

@@ -132,13 +132,13 @@ from lilya.middleware import DefineMiddleware
 
 
 class AppSettings(Settings):
-
     @property
     def middleware(self) -> list[DefineMiddleware]:
         return [
             # you can also use absolute import strings
             DefineMiddleware("project.middleware.jwt.JWTAuthMiddleware")
         ]
+
 
 # load the settings via LILYA_SETTINGS_MODULE=src.configs.live.AppSettings
 app = Lilya(routes=[...])
@@ -251,8 +251,8 @@ Render the CSRF cookie value into a hidden field. Make sure `httponly=False` so 
 DefineMiddleware(
     CSRFMiddleware,
     secret="your-long-unique-secret",
-    httponly=False,     # templates read the cookie
-    secure=True,        # production
+    httponly=False,  # templates read the cookie
+    secure=True,  # production
     samesite="lax",
 )
 ```
@@ -484,7 +484,6 @@ So there are two sanitizer options:
 Remove mapping prefix from ipv4 addresses mapped to ipv6.
 
 ``` python
-
 app = Lilya(
     middleware=[
         DefineMiddleware(
@@ -502,12 +501,13 @@ These arguments are also available for `get_ip`:
 
 ``` python
 from lilya.clientip import get_ip
+
 ip = get_ip(
     asgi_scope,
     # if not specified the proxies from settings are used
     # trusted_proxies=["127.0.0.1"],
     sanitize_proxyip=lambda x: x.removeprefix("::ffff:"),
-    sanitize_clientip=lambda x: x.removeprefix("::ffff:")
+    sanitize_clientip=lambda x: x.removeprefix("::ffff:"),
 )
 ```
 
