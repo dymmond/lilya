@@ -1501,10 +1501,10 @@ class XMLResponse(Response):
 class YAMLResponse(Response):
     media_type = "application/x-yaml"
 
-    def __new__(cls) -> YAMLResponse:
+    def __new__(cls, *args: Any, **kwargs: Any) -> YAMLResponse:
         if yaml is None:
             raise ImportError("`yaml` library not found.")
-        return super().__new__(cls)
+        return super().__new__(cls, *args, **kwargs)
 
     def make_response(self, content: Any) -> bytes:
         """
@@ -1521,10 +1521,10 @@ class YAMLResponse(Response):
 class MessagePackResponse(Response):
     media_type = "application/x-msgpack"
 
-    def __new__(cls) -> MessagePackResponse:
+    def __new__(cls, *args: Any, **kwargs: Any) -> MessagePackResponse:
         if msgpack is None:
             raise ImportError("`msgpack` library not found.")
-        return super().__new__(cls)
+        return super().__new__(cls, *args, **kwargs)
 
     def make_response(self, content: Any) -> bytes:
         """
