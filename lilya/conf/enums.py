@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class BaseEnum(str, Enum):
+class BaseEnum(StrEnum):
     def __str__(self) -> str:
         return self.value  # type: ignore
 
@@ -16,11 +16,3 @@ class EnvironmentType(BaseEnum):
     DEVELOPMENT = "development"
     TESTING = "testing"
     PRODUCTION = "production"
-
-
-class StrEnum(str, Enum):
-    def __str__(self) -> str:
-        return self.value  # type: ignore
-
-    def __repr__(self) -> str:
-        return str(self)

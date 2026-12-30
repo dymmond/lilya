@@ -2,11 +2,11 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 
-class NodeKind(Enum):
+class NodeKind(StrEnum):
     APPLICATION = "application"
     MIDDLEWARE = "middleware"
     ROUTER = "router"
@@ -18,7 +18,7 @@ class NodeKind(Enum):
     WEBSOCKET = "websocket"
 
 
-class EdgeKind(str, Enum):
+class EdgeKind(StrEnum):
     WRAPS = "wraps"
     DISPATCHES_TO = "dispatches_to"
 
