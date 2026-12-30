@@ -31,25 +31,26 @@ def create_folders():
     except OSError:
         pass
 
-    yield
-
     try:
-        os.remove("app.db")
-    except OSError:
-        pass
-    try:
-        shutil.rmtree("myproject")
+        yield
+    finally:
+        os.chdir(os.path.split(os.path.abspath(__file__))[0])
+        try:
+            os.remove("app.db")
+        except OSError:
+            pass
+        try:
+            shutil.rmtree("myproject")
 
-    except OSError:
-        pass
-    try:
-        shutil.rmtree("temp_folder")
-    except OSError:
-        pass
+        except OSError:
+            pass
+        try:
+            shutil.rmtree("temp_folder")
+        except OSError:
+            pass
 
 
-@pytest.mark.anyio
-async def test_runserver_uses_cli_path(monkeypatch):
+def test_runserver_uses_cli_path(monkeypatch):
     """
     Ensures that runserver uses the CLI `path` argument when provided
     and calls palfrey.run() with correct parameters.

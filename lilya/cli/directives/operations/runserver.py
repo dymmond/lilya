@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import os
 import sys
+from functools import partial
 from pathlib import Path
 from typing import Annotated, Any, cast
 
@@ -224,7 +225,8 @@ async def runserver(
             app_to_run = app_target
 
         await asyncio.to_thread(
-            cast(Any, palfrey).run(
+            partial(
+                cast(Any, palfrey).run,
                 # in case of no reload and workers, we might end up initializing twice when
                 # using a function, so use app instead
                 config_or_app=app_to_run,
