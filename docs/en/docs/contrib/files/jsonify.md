@@ -26,12 +26,12 @@ from lilya.apps import Lilya
 from lilya.routing import Path
 from lilya.contrib.responses.json import jsonify
 
+
 async def hello(request):
     return jsonify(message="Hello, World!", status="ok")
 
-app = Lilya(routes=[
-    Path("/hello", hello)
-])
+
+app = Lilya(routes=[Path("/hello", hello)])
 ```
 
 Request:
@@ -55,6 +55,7 @@ If you pass a list or multiple arguments, they will be returned as JSON arrays:
 ```python
 async def numbers(request):
     return jsonify([1, 2, 3])
+
 
 async def multi(request):
     return jsonify(1, 2, 3)
@@ -87,10 +88,7 @@ Custom headers can be added easily:
 
 ```python
 async def with_headers(request):
-    return jsonify(
-        message="Hello",
-        headers={"X-App-Version": "1.0"}
-    )
+    return jsonify(message="Hello", headers={"X-App-Version": "1.0"})
 ```
 
 Response will include:
@@ -107,10 +105,7 @@ You can also set cookies directly:
 
 ```python
 async def with_cookie(request):
-    return jsonify(
-        message="Hello",
-        cookies={"session": "abc123"}
-    )
+    return jsonify(message="Hello", cookies={"session": "abc123"})
 ```
 
 Response will include:

@@ -60,7 +60,7 @@ DEBUG=true
 loader = EnvironLoader(env_file=".env")
 
 print(loader["DATABASE_NAME"])  # mydb
-print(loader["API_KEY"])        # xxxxx
+print(loader["API_KEY"])  # xxxxx
 ```
 
 Both styles are valid, `env()` just gives you optional type casting and default handling.
@@ -70,8 +70,8 @@ Both styles are valid, `env()` just gives you optional type casting and default 
 You can automatically cast values when using `env()`:
 
 ```python
-loader.env("DATABASE_PORT", cast=int)     # 5432
-loader.env("DEBUG", cast=bool)            # True
+loader.env("DATABASE_PORT", cast=int)  # 5432
+loader.env("DEBUG", cast=bool)  # True
 loader.env("TIMEOUT", cast=float, default=5.5)
 ```
 
@@ -124,9 +124,9 @@ service:
 loader = EnvironLoader()
 loader.load_from_files(yaml_file="config.yaml")
 
-print(loader["database.host"])      # localhost
-print(loader["database.ports.0"])   # 5432
-print(loader["service.name"])       # myservice
+print(loader["database.host"])  # localhost
+print(loader["database.ports.0"])  # 5432
+print(loader["service.name"])  # myservice
 ```
 
 By default, YAML data is **flattened** to dot-separated keys.

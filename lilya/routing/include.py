@@ -141,7 +141,7 @@ class Include(BasePath):
 
         _dependencies: Mapping[str, Any]
         if dependencies is None and hasattr(self.__base_app__, "dependencies"):
-            _dependencies = cast("Mapping[str, Any]", self.__base_app__.dependencies) or {}
+            _dependencies = cast("Mapping[str, Any]", self.__base_app__.dependencies or {})
         else:
             _dependencies = dependencies or {}
 

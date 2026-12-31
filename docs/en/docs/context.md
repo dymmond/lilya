@@ -44,17 +44,11 @@ def read_context(context: Context, id: str):
     context.add_to_context("name", "Lilya")
 
     context_data = context.get_context_data()
-    context_data.update({
-        "host": host, "user_id": id
-    })
+    context_data.update({"host": host, "user_id": id})
     return context_data
 
 
-app = Lilya(
-    routes=[
-        Path("/users/{id}", read_request)
-    ]
-)
+app = Lilya(routes=[Path("/users/{id}", read_request)])
 ```
 
 The `context` becomes especially valuable when you need to retrieve `handler` information that is
@@ -251,9 +245,8 @@ def populate_g():
 async def show_g():
     return g.store
 
-app = Lilya(
-    routes=[Path("/show", show_g)]
-)
+
+app = Lilya(routes=[Path("/show", show_g)])
 
 populate_g()
 ```
@@ -288,9 +281,7 @@ async def show_g():
     return g.store
 
 
-app = Lilya(
-    routes=[Path("/show", show_g)]
-)
+app = Lilya(routes=[Path("/show", show_g)])
 ```
 
 This example is closer to the reality of the use of a `g` like validating a login against anything
@@ -331,9 +322,8 @@ async def show_request_context():
     return {"url": str(request_context.url)}
 
 
-app = Lilya(routes=[
-        Path('/show', show_request_context)
-    ],
+app = Lilya(
+    routes=[Path("/show", show_request_context)],
     middleware=[DefineMiddleware(RequestContextMiddleware)],
 )
 ```

@@ -43,10 +43,8 @@ from HTTP requests.
 ```python
 from lilya.params import Query
 
-async def handler(
-    q: str = Query(default=None, alias="q", required=False, cast=str)
-):
-    ...
+
+async def handler(q: str = Query(default=None, alias="q", required=False, cast=str)): ...
 ```
 
 | Option     | Type   | Description                    |
@@ -63,10 +61,8 @@ async def handler(
 ```python
 from lilya.params import Header
 
-async def handler(
-    token: str = Header(value="X-API-TOKEN", required=True, cast=str)
-):
-    ...
+
+async def handler(token: str = Header(value="X-API-TOKEN", required=True, cast=str)): ...
 ```
 
 | Option     | Type   | Description                    |
@@ -82,10 +78,8 @@ async def handler(
 ```python
 from lilya.params import Cookie
 
-async def handler(
-    session: str = Cookie(value="csrftoken", required=True, cast=str)
-):
-    ...
+
+async def handler(session: str = Cookie(value="csrftoken", required=True, cast=str)): ...
 ```
 
 | Option     | Type   | Description                    |
@@ -112,9 +106,7 @@ GET /search?query=python
 ### 2. Header‑Based Auth
 
 ```python
-async def get_user(
-    token: str = Header(value="Authorization", required=True)
-) -> dict:
+async def get_user(token: str = Header(value="Authorization", required=True)) -> dict:
     return {"user": validate_token(token)}
 ```
 
@@ -126,9 +118,7 @@ Authorization: Bearer TOKEN123
 ### 3. Cookie‑Based Session
 
 ```python
-async def dashboard(
-    session_id: str = Cookie(value="sessionid", required=True)
-) -> dict:
+async def dashboard(session_id: str = Cookie(value="sessionid", required=True)) -> dict:
     return {"session": load_session(session_id)}
 ```
 
@@ -144,20 +134,23 @@ from lilya.params import Query, Header, Cookie
 from lilya.dependencies import Provide
 from pydantic import BaseModel
 
+
 class User(BaseModel):
     name: str
     age: int
+
 
 class Service:
     def show(self):
         return "ok"
 
+
 async def handle(
-    user: User,                          # from JSON body
+    user: User,  # from JSON body
     q: str = Query(alias="q", default="none"),
     token: str = Header(value="X-TOKEN", required=True),
     session: str = Cookie(value="csrftoken"),
-    svc: Service = Provide(Service)      # injected dependency
+    svc: Service = Provide(Service),  # injected dependency
 ):
     return {
         "user": user.model_dump(),

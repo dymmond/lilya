@@ -110,17 +110,17 @@ Here is an example using `session` (can be a database session) as a dependency.
 # App config
 app = Lilya(dependencies={"session": Provide(get_session)})
 
+
 # Handler with explicit injection
-async def handler(session=Provides()):
-    ...
+async def handler(session=Provides()): ...
+
 
 # Handler with fallback injection
-async def handler(session: Session):
-    ...
+async def handler(session: Session): ...
+
 
 # Handler with fallback + default
-async def handler(session: Session = None):
-    ...
+async def handler(session: Session = None): ...
 ```
 
 ---
@@ -382,17 +382,22 @@ from lilya.apps import Lilya
 from lilya.dependencies import Provide, Provides
 from lilya.testclient import TestClient
 
+
 async def get_db():
     return "real_db"
+
 
 async def get_mock_db():
     return "mock_db"
 
+
 app = Lilya(dependencies={"db": Provide(get_db)})
 
+
 @app.get("/items")
-async def items(db = Provides()):
+async def items(db=Provides()):
     return {"db": db}
+
 
 # --- testing-time override ---
 app.override_dependency("db", get_mock_db)

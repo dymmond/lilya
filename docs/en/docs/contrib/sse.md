@@ -35,6 +35,7 @@ from lilya.responses import EventStreamResponse
 # Create or get a named SSE channel
 notifications = SSEChannel("notifications")
 
+
 async def events():
     # Stream messages to connected clients
     async def stream():
@@ -43,15 +44,19 @@ async def events():
 
     return EventStreamResponse(stream())
 
+
 async def send():
     # Broadcast to all connected clients
     await notifications.broadcast({"event": "notice", "data": "Hello, world!"})
     return {"sent": True}
 
-app = Lilya(routes=[
-    Path("/events", events),
-    Path("/send", send),
-])
+
+app = Lilya(
+    routes=[
+        Path("/events", events),
+        Path("/send", send),
+    ]
+)
 ```
 
 ✅ Open `/events` in your browser and then call `/send` in another tab, you will instantly see the message arrive.
@@ -85,9 +90,11 @@ A specialized response for streaming events in SSE format.
 ```python
 from lilya.responses import EventStreamResponse
 
+
 async def stream():
     for i in range(3):
         yield {"event": "tick", "data": i}
+
 
 return EventStreamResponse(stream())
 ```
@@ -122,6 +129,7 @@ from lilya.contrib.sse.channels import sse_manager
 
 app = Lilya()
 
+
 @app.get("/notify")
 async def notify():
     ch = await sse_manager.get_or_create("user_notifications")
@@ -141,16 +149,19 @@ from lilya.responses import EventStreamResponse
 
 progress = SSEChannel("tasks")
 
+
 async def run_job():
     for i in range(100):
         await progress.broadcast({"event": "progress", "data": i})
         await anyio.sleep(0.1)
+
 
 @app.get("/job/status")
 async def job_status():
     async def stream():
         async for event in progress.listen(heartbeat_interval=5):
             yield event
+
     return EventStreamResponse(stream())
 ```
 
@@ -165,12 +176,15 @@ from lilya.responses import EventStreamResponse
 
 app = Lilya()
 
+
 @app.get("/events/{room_id}")
 async def room_events(room_id: str):
     room = await sse_manager.get_or_create(room_id)
+
     async def stream():
         async for ev in room.listen():
             yield ev
+
     return EventStreamResponse(stream())
 ```
 
@@ -221,15 +235,18 @@ from lilya.contrib.sse.channels import SSEChannel, sse_manager
 from lilya.responses import EventStreamResponse
 from lilya.dependencies import Depends, inject
 
+
 @inject
 async def get_channel() -> SSEChannel:
     return await sse_manager.get_or_create("chat")
+
 
 @app.get("/stream")
 async def stream(ch: SSEChannel = Depends(get_channel)):
     async def events():
         async for ev in ch.listen():
             yield ev
+
     return EventStreamResponse(events())
 ```
 

@@ -28,9 +28,11 @@ They are defined using decorators from `lilya.lifecycle`:
 ```python
 from lilya.lifecycle import on_startup, on_shutdown
 
+
 @on_startup
 async def connect_global_services():
     print("Connecting to global services...")
+
 
 @on_shutdown
 async def disconnect_global_services():
@@ -57,14 +59,18 @@ from lilya.apps import Lilya
 from lilya.responses import PlainText
 from lilya.routing import Path
 
+
 async def connect_db():
     print("Connecting to database...")
+
 
 async def disconnect_db():
     print("Closing database connection...")
 
+
 async def home():
     return PlainText("Hello, world!")
+
 
 app = Lilya(
     routes=[Path("/", home)],
@@ -100,11 +106,14 @@ from lilya.apps import Lilya, ChildLilya
 from lilya.routing import Path, Include
 from lilya.responses import PlainText
 
+
 async def child_startup():
     print("Child app started")
 
+
 async def child_shutdown():
     print("Child app stopped")
+
 
 child = ChildLilya(
     routes=[Path("/", lambda: PlainText("Hello from child!"))],
@@ -112,9 +121,7 @@ child = ChildLilya(
     on_shutdown=[child_shutdown],
 )
 
-app = Lilya(
-    routes=[Include("/child", app=child)]
-)
+app = Lilya(routes=[Include("/child", app=child)])
 ```
 
 In this example:
@@ -132,11 +139,13 @@ Instead of using startup/shutdown hooks separately, you can define a single **li
 from contextlib import asynccontextmanager
 from lilya.apps import Lilya
 
+
 @asynccontextmanager
 async def lifespan(app):
     print("Startup logic")
     yield
     print("Shutdown logic")
+
 
 app = Lilya(lifespan=lifespan)
 ```
@@ -161,25 +170,32 @@ from lilya.routing import Path, Include
 from lilya.responses import PlainText
 from lilya.lifecycle import on_startup, on_shutdown
 
+
 @on_startup
 def init_telemetry():
     print("Telemetry started")
+
 
 @on_shutdown
 def stop_telemetry():
     print("Telemetry stopped")
 
+
 async def main_startup():
     print("Main DB connected")
+
 
 async def main_shutdown():
     print("Main DB disconnected")
 
+
 async def child_startup():
     print("Child cache ready")
 
+
 async def child_shutdown():
     print("Child cache flushed")
+
 
 child_app = ChildLilya(
     routes=[Path("/", lambda: PlainText("Hello from child!"))],

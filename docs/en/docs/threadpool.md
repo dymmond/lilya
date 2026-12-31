@@ -100,16 +100,19 @@ app = Lilya()
 limiter = anyio.to_thread.current_default_thread_limiter()
 limiter.total_tokens = 80  # bump from 40 to 80
 
+
 def blocking_task(name: str, delay: float) -> None:
     """Simulate a long-running, blocking operation."""
     time.sleep(delay)
     print(f"Task {name} completed in {delay}s")
+
 
 @app.get("/compute/{item_id}")
 def compute_endpoint(item_id: int):
     # runs in a thread so the event loop won't block
     result = heavy_computation(item_id)
     return {"item_id": item_id, "result": result}
+
 
 @app.get("/start-background")
 async def start_background():

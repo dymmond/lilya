@@ -329,7 +329,7 @@ from lilya.contrib.proxy.relay import Relay
 class DummyUpstream:
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
-            await self._text(send, 404, "Not Found");
+            await self._text(send, 404, "Not Found")
             return
 
         method, path = scope["method"], scope["path"]
@@ -347,36 +347,46 @@ class DummyUpstream:
                 break
 
         if path.endswith("/echo"):
-            return await self._json(send, 200, {
-                "method": method,
-                "path": path,
-                "query": qs,
-                "headers": {
-                    "host": headers.get("host"),
-                    "x-forwarded-for": headers.get("x-forwarded-for"),
-                    "x-forwarded-proto": headers.get("x-forwarded-proto"),
-                    "x-forwarded-host": headers.get("x-forwarded-host"),
-                    "connection": headers.get("connection"),
-                    "te": headers.get("te"),
-                    "upgrade": headers.get("upgrade"),
-                    "transfer-encoding": headers.get("transfer-encoding"),
-                    "custom-header": headers.get("custom-header"),
-                    "content-type": headers.get("content-type"),
+            return await self._json(
+                send,
+                200,
+                {
+                    "method": method,
+                    "path": path,
+                    "query": qs,
+                    "headers": {
+                        "host": headers.get("host"),
+                        "x-forwarded-for": headers.get("x-forwarded-for"),
+                        "x-forwarded-proto": headers.get("x-forwarded-proto"),
+                        "x-forwarded-host": headers.get("x-forwarded-host"),
+                        "connection": headers.get("connection"),
+                        "te": headers.get("te"),
+                        "upgrade": headers.get("upgrade"),
+                        "transfer-encoding": headers.get("transfer-encoding"),
+                        "custom-header": headers.get("custom-header"),
+                        "content-type": headers.get("content-type"),
+                    },
+                    "body_len": len(body),
                 },
-                "body_len": len(body),
-            })
+            )
 
         if path.endswith("/set-cookie"):
             cookies = [
                 "session=abc123; Path=/; HttpOnly; Domain=auth.local; SameSite=Lax",
                 "refresh=zzz; Path=/; Secure; SameSite=None",
             ]
-            return await self._text(send, 200, "ok",
-                                    extra=[(b"set-cookie", c.encode("latin-1")) for c in cookies])
+            return await self._text(
+                send, 200, "ok", extra=[(b"set-cookie", c.encode("latin-1")) for c in cookies]
+            )
 
         if path.endswith("/large"):
-            await send({"type": "http.response.start", "status": 200,
-                        "headers": [(b"content-type", b"application/octet-stream")]})
+            await send(
+                {
+                    "type": "http.response.start",
+                    "status": 200,
+                    "headers": [(b"content-type", b"application/octet-stream")],
+                }
+            )
             chunk = b"x" * 65536
             for _ in range(16):
                 await send({"type": "http.response.body", "body": chunk, "more_body": True})
@@ -388,14 +398,20 @@ class DummyUpstream:
 
     async def _text(self, send, status, text, extra=None):
         headers = [(b"content-type", b"text/plain; charset=utf-8")]
-        if extra: headers.extend(extra)
+        if extra:
+            headers.extend(extra)
         await send({"type": "http.response.start", "status": status, "headers": headers})
         await send({"type": "http.response.body", "body": text.encode("utf-8")})
 
     async def _json(self, send, status, payload):
         data = json.dumps(payload).encode("utf-8")
-        await send({"type": "http.response.start", "status": status,
-                    "headers": [(b"content-type", b"application/json")]})
+        await send(
+            {
+                "type": "http.response.start",
+                "status": status,
+                "headers": [(b"content-type", b"application/json")],
+            }
+        )
         await send({"type": "http.response.body", "body": data})
 
 
@@ -454,8 +470,9 @@ async def test_get_proxies_path_and_query(client):
 @pytest.mark.anyio
 async def test_post_streams_body(client):
     payload = b"A" * 12345
-    r = await client.post("/auth/echo", content=payload,
-                          headers={"content-type": "application/octet-stream"})
+    r = await client.post(
+        "/auth/echo", content=payload, headers={"content-type": "application/octet-stream"}
+    )
     assert r.status_code == 200
     assert r.json()["body_len"] == len(payload)
 ```
@@ -465,12 +482,15 @@ async def test_post_streams_body(client):
 ```python
 @pytest.mark.anyio
 async def test_hbh_headers_not_forwarded(client):
-    r = await client.get("/auth/echo", headers={
-        "Connection": "chunky-monkey",
-        "TE": "trailers",
-        "Upgrade": "h2c",
-        "Transfer-Encoding": "chunked",
-    })
+    r = await client.get(
+        "/auth/echo",
+        headers={
+            "Connection": "chunky-monkey",
+            "TE": "trailers",
+            "Upgrade": "h2c",
+            "Transfer-Encoding": "chunked",
+        },
+    )
     h = r.json()["headers"]
     assert h["te"] is None
     assert h["upgrade"] is None
@@ -502,7 +522,8 @@ def get_set_cookie_headers(response) -> list[str]:
         return response.headers.get_list("set-cookie")
     if hasattr(response.headers, "getlist"):
         return response.headers.getlist("set-cookie")
-    return [v.decode("latin-1") for (k,v) in response.headers.raw if k.lower() == b"set-cookie"]
+    return [v.decode("latin-1") for (k, v) in response.headers.raw if k.lower() == b"set-cookie"]
+
 
 @pytest.mark.anyio
 async def test_cookie_domain_rewrite(client):
@@ -518,18 +539,26 @@ async def test_cookie_domain_rewrite(client):
 
 ```python
 class RaiseOnEnter:
-    def __init__(self, exc): self.exc = exc
-    async def __aenter__(self): raise self.exc
-    async def __aexit__(self, *_): return False
+    def __init__(self, exc):
+        self.exc = exc
+
+    async def __aenter__(self):
+        raise self.exc
+
+    async def __aexit__(self, *_):
+        return False
+
 
 @pytest.mark.anyio
 async def test_upstream_error_maps_to_502(proxy_and_app, monkeypatch):
     proxy, app, _ = proxy_and_app
     await proxy.startup()
     try:
+
         def stream_replace(*_a, **_k):
             req = httpx2.Request("GET", "http://auth-service.local/echo")
             return RaiseOnEnter(httpx2.ConnectError("boom", request=req))
+
         monkeypatch.setattr(proxy._client, "stream", stream_replace)
 
         transport = httpx2.ASGITransport(app=app)
@@ -559,6 +588,7 @@ Example with an echo server:
 
 ```python
 import pytest, websockets, anyio
+
 
 @pytest.mark.anyio
 async def test_ws_proxy(proxy_and_app):

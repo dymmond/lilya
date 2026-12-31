@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import asyncio
 import os
 import sys
+from functools import partial
 from pathlib import Path
 from typing import Annotated, Any, cast
 
@@ -39,7 +41,7 @@ def get_app_tree(module_paths: list[Path], discovery_file: str) -> Tree:
 
 
 @command
-def runserver(
+async def runserver(
     path: Annotated[str | None, Argument(help="Path to the application.", required=False)],
     *,
     port: Annotated[
@@ -97,7 +99,7 @@ def runserver(
 
     Alternatively, if none is passed, Lilya will perform the application discovery.
 
-    It is strongly advised not to run this command in any pther environment but developmentyping.
+    It is strongly advised not to run this command in any other environment but development.
     This was designed to facilitate the development environment and should not be used in pr
 
     How to run: `lilya runserver`
@@ -222,16 +224,19 @@ def runserver(
             # Use import path string for reload/workers compatibility
             app_to_run = app_target
 
-        cast(Any, palfrey).run(
-            # in case of no reload and workers, we might end up initializing twice when
-            # using a function, so use app instead
-            config_or_app=app_to_run,
-            port=port,
-            host=host,
-            reload=reload,
-            lifespan=cast(Any, lifespan),
-            log_level=log_level,
-            proxy_headers=proxy_headers,
-            workers=workers,
-            log_config=get_log_config(),
+        await asyncio.to_thread(
+            partial(
+                cast(Any, palfrey).run,
+                # in case of no reload and workers, we might end up initializing twice when
+                # using a function, so use app instead
+                config_or_app=app_to_run,
+                port=port,
+                host=host,
+                reload=reload,
+                lifespan=cast(Any, lifespan),
+                log_level=log_level,
+                proxy_headers=proxy_headers,
+                workers=workers,
+                log_config=get_log_config(),
+            )
         )

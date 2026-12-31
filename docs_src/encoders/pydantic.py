@@ -17,6 +17,8 @@ class PydanticEncoder(Encoder):
     of raw data into validated model instances.
     """
 
+    name = "PydanticEncoder"
+
     __type__ = BaseModel
 
     def serialize(self, obj: BaseModel) -> dict[str, Any]:

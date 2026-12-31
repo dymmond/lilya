@@ -47,7 +47,7 @@ cfg = OpenTelemetryConfig(
     service_name="billing-api",
     exporter="otlp",
     otlp_endpoint="http://otel-collector:4318",  # HTTP exporter when not ending with :4317
-    otlp_insecure=True,                           # only applies to gRPC exporter
+    otlp_insecure=True,  # only applies to gRPC exporter
     sampler="parentbased_always_on",
 )
 setup_tracing(cfg)
@@ -60,10 +60,7 @@ from lilya.contrib.opentelemetry import OpenTelemetryMiddleware
 from lilya.middleware import DefineMiddleware
 from lilya.apps import Lilya
 
-app = Lilya(
-    routes=[...],
-    middleware=[DefineMiddleware(OpenTelemetryMiddleware)]
-)
+app = Lilya(routes=[...], middleware=[DefineMiddleware(OpenTelemetryMiddleware)])
 ```
 
 That's it, your requests now produce spans.
@@ -73,6 +70,7 @@ That's it, your requests now produce spans.
 ```python
 from dataclasses import dataclass
 from typing import Literal
+
 
 @dataclass
 class OpenTelemetryConfig:
@@ -140,10 +138,12 @@ Each request span includes (non-exhaustive):
 from lilya.contrib.opentelemetry.instrumentation import setup_tracing
 from lilya.contrib.opentelemetry.config import OpenTelemetryConfig
 
-setup_tracing(OpenTelemetryConfig(
-    service_name="lilya-dev",
-    exporter="console",
-))
+setup_tracing(
+    OpenTelemetryConfig(
+        service_name="lilya-dev",
+        exporter="console",
+    )
+)
 ```
 
 Run your app and watch spans print to the console.
@@ -177,11 +177,13 @@ import os
 from lilya.contrib.opentelemetry.instrumentation import setup_tracing
 from lilya.contrib.opentelemetry.config import OpenTelemetryConfig
 
-setup_tracing(OpenTelemetryConfig(
-    service_name="checkout",
-    exporter="otlp",
-    otlp_endpoint=os.getenv("OTEL_ENDPOINT", "http://localhost:4317"),
-))
+setup_tracing(
+    OpenTelemetryConfig(
+        service_name="checkout",
+        exporter="otlp",
+        otlp_endpoint=os.getenv("OTEL_ENDPOINT", "http://localhost:4317"),
+    )
+)
 ```
 
 **otelcol.yaml** (export to Tempo/Jaeger/etc—illustrative)
@@ -212,22 +214,26 @@ service:
 ### Send to Grafana Tempo (HTTP 4318)
 
 ```python
-setup_tracing(OpenTelemetryConfig(
-    service_name="user-service",
-    exporter="otlp",
-    otlp_endpoint="http://tempo:4318",  # uses OTLP HTTP exporter
-))
+setup_tracing(
+    OpenTelemetryConfig(
+        service_name="user-service",
+        exporter="otlp",
+        otlp_endpoint="http://tempo:4318",  # uses OTLP HTTP exporter
+    )
+)
 ```
 
 ### Send to Jaeger via Collector (gRPC 4317)
 
 ```python
-setup_tracing(OpenTelemetryConfig(
-    service_name="orders",
-    exporter="otlp",
-    otlp_endpoint="http://otel-collector:4317",  # uses gRPC exporter
-    otlp_insecure=True,
-))
+setup_tracing(
+    OpenTelemetryConfig(
+        service_name="orders",
+        exporter="otlp",
+        otlp_endpoint="http://otel-collector:4317",  # uses gRPC exporter
+        otlp_insecure=True,
+    )
+)
 ```
 
 ## Advanced usage
@@ -240,6 +246,7 @@ from lilya.responses import PlainText
 from opentelemetry import trace
 
 tracer = trace.get_tracer("lilya.contrib.opentelemetry")
+
 
 async def create_order(request):
     with tracer.start_as_current_span("db.save", record_exception=True) as span:
@@ -279,15 +286,19 @@ from lilya.contrib.opentelemetry import OpenTelemetryMiddleware
 from lilya.contrib.opentelemetry.instrumentation import setup_tracing
 from lilya.contrib.opentelemetry.config import OpenTelemetryConfig
 
-setup_tracing(OpenTelemetryConfig(
-    service_name="payments",
-    exporter="otlp",
-    otlp_endpoint="http://otel-collector:4317",  # gRPC
-    otlp_insecure=True,
-))
+setup_tracing(
+    OpenTelemetryConfig(
+        service_name="payments",
+        exporter="otlp",
+        otlp_endpoint="http://otel-collector:4317",  # gRPC
+        otlp_insecure=True,
+    )
+)
+
 
 async def health(_):
     return PlainText("ok")
+
 
 app = Lilya(
     routes=[Path("/health", health)],

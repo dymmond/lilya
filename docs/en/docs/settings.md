@@ -498,7 +498,6 @@ class AppSettings(Settings):
     @property
     def middleware(self) -> List[DefineMiddleware]:
         return [DefineMiddleware(HTTPSRedirectMiddleware)]
-
 ```
 
 The application will:

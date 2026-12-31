@@ -243,6 +243,7 @@ from lilya.responses import HTML, Ok
 from lilya.contrib.security.csrf import get_or_set_csrf_token
 from lilya.templating.controllers import TemplateController
 
+
 class LoginController(TemplateController):
     template_name = "login.html"
     csrf_enabled = True

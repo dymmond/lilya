@@ -533,7 +533,7 @@ class RedirectResponse(Response):
 
 class StreamingResponse(Response):
     body_iterator: AsyncContentStream
-    deduce_media_type_from_body: bool | Literal["force"] = False
+    deduce_media_type_from_body: bool = False
 
     def __init__(
         self,
@@ -643,7 +643,7 @@ class EventStreamResponse(Response):
     DEFAULT_PING_INTERVAL = 15
     DEFAULT_SEPARATOR = "\n"
     media_type = "text/event-stream"
-    deduce_media_type_from_body: bool | Literal["force"] = False
+    deduce_media_type_from_body: bool = False
 
     def __init__(
         self,
@@ -990,7 +990,7 @@ class EventStreamResponse(Response):
 
 class FileResponse(DispositionResponse):
     chunk_size = 64 * 1024
-    deduce_media_type_from_body: bool | Literal["force"] = False
+    deduce_media_type_from_body: bool = False
 
     def __init__(
         self,
@@ -1501,6 +1501,11 @@ class XMLResponse(Response):
 class YAMLResponse(Response):
     media_type = "application/x-yaml"
 
+    def __new__(cls, *args: Any, **kwargs: Any) -> YAMLResponse:
+        if yaml is None:
+            raise ImportError("`yaml` library not found.")
+        return super().__new__(cls, *args, **kwargs)
+
     def make_response(self, content: Any) -> bytes:
         """
         Converts a Python object to a YAML formatted byte string.
@@ -1510,13 +1515,16 @@ class YAMLResponse(Response):
         """
         if content is None:
             return b""
-        if yaml is None:
-            raise ImportError("`pyyaml` must be installed to use YAMLResponse.")
         return yaml.safe_dump(content, sort_keys=False).encode(self.charset)
 
 
 class MessagePackResponse(Response):
     media_type = "application/x-msgpack"
+
+    def __new__(cls, *args: Any, **kwargs: Any) -> MessagePackResponse:
+        if msgpack is None:
+            raise ImportError("`msgpack` library not found.")
+        return super().__new__(cls, *args, **kwargs)
 
     def make_response(self, content: Any) -> bytes:
         """
@@ -1524,8 +1532,6 @@ class MessagePackResponse(Response):
         """
         if content is None:
             return b""
-        if msgpack is None:
-            raise ImportError("`msgpack` must be installed to use MessagePackResponse.")
         return msgpack.packb(content, use_bin_type=True)
 
 

@@ -23,6 +23,7 @@ def test_client_factory(anyio_backend_name, anyio_backend_options):
 
 
 class MsgSpecEncoder(Encoder):
+    name: str = "MsgSpecEncoder"
     __type__ = Struct
 
     def serialize(self, obj: Any) -> Any:
@@ -40,6 +41,8 @@ register_encoder(MsgSpecEncoder())
 
 
 class AttrsEncoder(Encoder):
+    name: str = "AttrsEncoder"
+
     def is_type(self, value: Any) -> bool:
         return has(value)
 

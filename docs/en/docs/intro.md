@@ -75,7 +75,6 @@ class AppSettings(Settings):
 
     def __post_init__(self) -> None:
         self.allowed_hosts = self.allowed_hosts.split(",")
-
 ```
 
 ## See also

@@ -133,8 +133,8 @@ Or define shared ones on a base class.
 class BaseLayout(TemplateController):
     context_processors = [current_user, nav_menu]
 
-class Dashboard(BaseLayout):
-    ...
+
+class Dashboard(BaseLayout): ...
 ```
 
 Inheritance works automatically.
@@ -145,11 +145,14 @@ Inheritance works automatically.
 async def current_user(request):
     return {"user": await request.auth()}
 
+
 def tenant(request):
     return {"tenant": request.headers.get("X-Tenant", "default")}
 
+
 def theme(request, user, tenant):
     return {"theme": user.theme if user else "light", "tenant": tenant}
+
 
 class HomePage(TemplateController):
     template_name = "home.html"
@@ -206,7 +209,7 @@ The returned key-value pairs become accessible inside Jinja templates.
 #### Inject Logged-In User Into All Templates
 
 ```python
- # Or however your app resolves the user
+# Or however your app resolves the user
 async def current_user(request):
     user = await request.user
     return {"user": user}
@@ -405,10 +408,11 @@ file should be rendered when the controller is invoked (typically via a `get` me
 **Example:**
 
 ```python
-import asyncio # You might need this if simulating async like in the ListView example
+import asyncio  # You might need this if simulating async like in the ListView example
 from lilya.requests import Request
 from lilya.responses import HTMLResponse
 from lilya.templating.controllers import TemplateController
+
 
 class HomePageController(TemplateController):
     template_name = "home.html"
@@ -447,18 +451,18 @@ from lilya.templating.controllers import ListController
 
 class ArticleListController(ListController):
     template_name = "articles/list.html"
-    context_object_name = "articles" # The list will be available as 'articles' in the template
+    context_object_name = "articles"  # The list will be available as 'articles' in the template
 
     async def get_queryset(self) -> list[dict]:
-         # Replace with actual data fetching logic (e.g., ORM query)
-         # Simulate fetching data
-         print("Fetching article list...")
-         await asyncio.sleep(0.01) # Simulate async operation
-         return [
-             {"id": 1, "title": "First Article", "published": True},
-             {"id": 2, "title": "Second Article", "published": False},
-             {"id": 3, "title": "Third Article", "published": True},
-         ]
+        # Replace with actual data fetching logic (e.g., ORM query)
+        # Simulate fetching data
+        print("Fetching article list...")
+        await asyncio.sleep(0.01)  # Simulate async operation
+        return [
+            {"id": 1, "title": "First Article", "published": True},
+            {"id": 2, "title": "Second Article", "published": False},
+            {"id": 3, "title": "Third Article", "published": True},
+        ]
 
     async def get(self, request: Request) -> HTMLResponse:
         """Handles GET requests for the article list page."""

@@ -173,7 +173,8 @@ def home_context(context: Context):
     return {"message": "Welcome home"}
 
 
-app = Lilya(routes=[
+app = Lilya(
+    routes=[
         Path("/request", home_request),
         Path("/context", home_context),
     ]

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 from rich.console import Console
@@ -9,7 +9,7 @@ from rich.console import Console
 console = Console()
 
 
-class OutputColour(str, Enum):
+class OutputColour(StrEnum):
     SUCCESS = "green"
     INFO = "cyan"
     WARNING = "yellow"

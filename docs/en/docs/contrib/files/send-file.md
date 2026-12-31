@@ -30,12 +30,12 @@ from lilya.apps import Lilya
 from lilya.routing import Path
 from lilya.contrib.responses.files import send_file
 
+
 async def get_report(request):
     return send_file("reports/summary.txt")
 
-app = Lilya(routes=[
-    Path("/report", get_report)
-])
+
+app = Lilya(routes=[Path("/report", get_report)])
 ```
 
 Request:
@@ -67,11 +67,7 @@ You can customize the filename shown to the user:
 
 ```python
 async def export_csv(request):
-    return send_file(
-        "exports/data.csv",
-        as_attachment=True,
-        attachment_filename="report.csv"
-    )
+    return send_file("exports/data.csv", as_attachment=True, attachment_filename="report.csv")
 ```
 
 The downloaded file will appear as `report.csv` instead of `data.csv`.
@@ -84,6 +80,7 @@ You can also send an in-memory file, such as a `BytesIO`:
 
 ```python
 import io
+
 
 async def stream_file(request):
     file_like = io.BytesIO(b"some dynamic content")

@@ -30,8 +30,8 @@ from lilya.types import Scope, Receive, Send
 
 
 async def asgi_app(scope: Scope, receive: Receive, send: Send):
-    assert scope['type'] == 'http'
-    response = PlaiText('Welcome')
+    assert scope["type"] == "http"
+    response = PlaiText("Welcome")
     await response(scope, receive, send)
 ```
 
@@ -72,10 +72,15 @@ from lilya.types import Scope, Receive, Send
 
 
 async def asgi_app(scope: Scope, receive: Receive, send: Send):
-    assert scope['type'] == 'http'
-    response = Response('Welcome', media_type='text/plain')
+    assert scope["type"] == "http"
+    response = Response("Welcome", media_type="text/plain")
 
-    response.set_cookie(key=..., value=..., max_age=..., expires=...,)
+    response.set_cookie(
+        key=...,
+        value=...,
+        max_age=...,
+        expires=...,
+    )
     await response(scope, receive, send)
 ```
 
@@ -108,8 +113,8 @@ from lilya.types import Scope, Receive, Send
 
 
 async def asgi_app(scope: Scope, receive: Receive, send: Send):
-    assert scope['type'] == 'http'
-    response = Response('Welcome', media_type='text/plain')
+    assert scope["type"] == "http"
+    response = Response("Welcome", media_type="text/plain")
 
     response.delete_cookie(key=..., path=..., domain=...)
     await response(scope, receive, send)

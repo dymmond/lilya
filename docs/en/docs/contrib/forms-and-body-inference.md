@@ -26,9 +26,11 @@ is pretty much standard.
 from lilya.requests import Request
 from lilya.routing import Path
 
+
 async def submit_form(request: Request):
     form = await request.form()
     return dict(form)
+
 
 routes = [Path("/submit", handler=submit_form, methods=["POST"])]
 ```
@@ -51,12 +53,15 @@ signature.
 from pydantic import BaseModel
 from msgspec import Struct
 
+
 class User(BaseModel):
     name: str
     age: int
 
+
 class Item(Struct):
     sku: str
+
 
 async def process(user: User, item: Item):
     return {"user": user.model_dump(), "item": {"sku": item.sku}}
@@ -171,15 +176,14 @@ with `UploadFile`:
 from lilya.datastructures import DataUpload as UploadFile
 from pydantic import BaseModel
 
+
 class User(BaseModel):
     name: str
     age: int
 
+
 async def upload(user: User, files: list[UploadFile]):
-    return {
-        "user": user.model_dump(),
-        "files": [f.filename for f in files]
-    }
+    return {"user": user.model_dump(), "files": [f.filename for f in files]}
 ```
 
 Client request:

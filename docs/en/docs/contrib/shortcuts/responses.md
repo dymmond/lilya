@@ -22,6 +22,7 @@ in one line.
 ```python
 from lilya.contrib.responses.shortcuts import send_json
 
+
 async def get_user(request):
     user = {"id": 1, "name": "Alice"}
     return send_json(user)
@@ -61,6 +62,7 @@ This is ideal for explicit, graceful error responses inside your logic
 
 ```python
 from lilya.contrib.responses.shortcuts import json_error
+
 
 async def validate_user(request):
     data = await request.json()
@@ -104,6 +106,7 @@ or server-sent events.
 from lilya.contrib.responses.shortcuts import stream
 import anyio
 
+
 async def numbers(request):
     async def generator():
         for i in range(5):
@@ -120,6 +123,7 @@ def stream_lines(request):
     def generate():
         for i in range(3):
             yield f"Line {i}\\n"
+
     return stream(generate())
 ```
 
@@ -157,6 +161,7 @@ Returns an empty `Response` object, typically for actions that don't need to ret
 ```python
 from lilya.contrib.responses.shortcuts import empty
 
+
 async def delete_user(request):
     # Perform deletion...
     return empty()  # 204 No Content
@@ -193,6 +198,7 @@ Ideal for POST-redirect-GET patterns, login flows, or temporary route changes.
 
 ```python
 from lilya.contrib.responses.shortcuts import redirect
+
 
 async def login_success():
     return redirect("/dashboard")
@@ -234,6 +240,7 @@ credentials are missing or invalid.
 ```python
 from lilya.contrib.responses.shortcuts import unauthorized
 
+
 async def protected_route(request):
     token = request.headers.get("Authorization")
     if not token:
@@ -273,6 +280,7 @@ but not authorized to perform the requested action.
 ```python
 from lilya.contrib.responses.shortcuts import forbidden
 
+
 async def admin_dashboard(request):
     if not request.user.is_admin:
         return forbidden("You do not have permission to access this page.")
@@ -310,6 +318,7 @@ cannot be located.
 
 ```python
 from lilya.contrib.responses.shortcuts import not_found
+
 
 async def get_user():
     user = await db.users.get(id=42)

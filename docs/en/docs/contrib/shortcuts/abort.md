@@ -12,6 +12,7 @@ It provides a concise, expressive way to signal HTTP errors from any handler, wi
 ```python
 from lilya.contrib.responses.shortcuts import abort
 
+
 async def endpoint():
     abort(404)  # immediately stop execution
 ```
@@ -31,8 +32,7 @@ def abort(
     status_code: int,
     detail: Any | None = None,
     headers: dict[str, Any] | None = None,
-) -> None:
-    ...
+) -> None: ...
 ```
 
 | Parameter       | Type                          | Description                                                                         |
@@ -50,8 +50,10 @@ from lilya.apps import Lilya
 from lilya.contrib.responses.shortcuts import abort
 from lilya.routing import Path
 
+
 async def not_found():
     abort(404)
+
 
 app = Lilya(routes=[Path("/item", not_found)])
 ```
@@ -132,8 +134,10 @@ from lilya.apps import Lilya
 from lilya.responses import JSONResponse
 from lilya.exceptions import HTTPException
 
+
 async def custom_http_exception(request, exc):
     return JSONResponse({"detail": exc.detail}, status_code=exc.status_code)
+
 
 app = Lilya(exception_handlers={HTTPException: custom_http_exception})
 ```
@@ -149,14 +153,17 @@ from lilya import Lilya
 from lilya.routing import Path
 from lilya.contrib.responses.shortcuts import abort
 
+
 async def create_user(request):
     data = await request.json()
     if "email" not in data:
         abort(422, {"error": "Missing field", "field": "email"})
     return {"message": "User created"}
 
+
 async def forbidden_zone():
     abort(403, "This endpoint is restricted.")
+
 
 app = Lilya(
     routes=[
@@ -180,6 +187,7 @@ Since Lilya's `HTTPException` accepts a `response` parameter, you can attach **a
 ```python
 from lilya.responses import HTMLResponse
 from lilya.exceptions import HTTPException
+
 
 async def maintenance(request):
     html = "<h1>Service temporarily unavailable</h1>"

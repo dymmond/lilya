@@ -136,10 +136,19 @@ info = app.graph.explain("/ping")
 ```python
 class RouteMW1: ...
 
+
 class RouteMW2: ...
 
-app = Lilya(routes=[Path("/with-mw", handler,
-                        middleware=[DefineMiddleware(RouteMW1), DefineMiddleware(RouteMW2)])])
+
+app = Lilya(
+    routes=[
+        Path(
+            "/with-mw",
+            handler,
+            middleware=[DefineMiddleware(RouteMW1), DefineMiddleware(RouteMW2)],
+        )
+    ]
+)
 
 route = app.graph.route_by_path("/with-mw")
 chain = app.graph.route_middlewares(route)
@@ -156,7 +165,9 @@ Route-level middlewares are attached as a linear `WRAPS` chain in the declared o
 ```python
 class Allow(PermissionProtocol): ...
 
+
 class Deny(PermissionProtocol): ...
+
 
 app = Lilya(routes=[Path("/users/{id}", handler, permissions=[Allow, Deny])])
 route = app.graph.route_by_path("/users/{id}")
@@ -172,6 +183,7 @@ assert [p.metadata["class"] for p in perms] == ["Allow", "Deny"]
 ```python
 async def inner():
     return "child"
+
 
 child = ChildLilya(routes=[Path("/inner", inner)])
 app = Lilya(routes=[Include("/child", app=child)])
@@ -191,12 +203,17 @@ Includes attach, and child app routers are traversed safely with cycle protectio
 ```python
 class IncMW: ...
 
+
 class IncAllow(PermissionProtocol): ...
 
+
 child = ChildLilya(routes=[Path("/i", handler)])
-inc = Include("/inc", app=child,
-              middleware=[DefineMiddleware(IncMW)],
-              permissions=[DefinePermission(IncAllow)])
+inc = Include(
+    "/inc",
+    app=child,
+    middleware=[DefineMiddleware(IncMW)],
+    permissions=[DefinePermission(IncAllow)],
+)
 
 app = Lilya(routes=[inc])
 layers = app.graph.include_layers(app.graph.includes()[0])
@@ -301,16 +318,29 @@ from lilya.middleware.base import DefineMiddleware
 from lilya.permissions.base import DefinePermission
 from lilya.protocols.permissions import PermissionProtocol
 
+
 # Middlewares
 class GlobalMW: ...
+
+
 class RouteMW1: ...
+
+
 class RouteMW2: ...
+
+
 class IncMW: ...
+
 
 # Permissions
 class Allow(PermissionProtocol): ...
+
+
 class Deny(PermissionProtocol): ...
+
+
 class IncAllow(PermissionProtocol): ...
+
 
 async def handler():
     return "Hello"
@@ -324,17 +354,24 @@ async def ws_handler(ws):
 async def inner():
     return "child"
 
+
 child = ChildLilya(routes=[Path("/inner", inner)])
 
 app = Lilya(
     middleware=[GlobalMW],
     routes=[
-        Path("/users/{id}", handler,
-             middleware=[DefineMiddleware(RouteMW1), DefineMiddleware(RouteMW2)],
-             permissions=[Allow, Deny]),
-        Include("/inc", app=child,
-                middleware=[DefineMiddleware(IncMW)],
-                permissions=[DefinePermission(IncAllow)]),
+        Path(
+            "/users/{id}",
+            handler,
+            middleware=[DefineMiddleware(RouteMW1), DefineMiddleware(RouteMW2)],
+            permissions=[Allow, Deny],
+        ),
+        Include(
+            "/inc",
+            app=child,
+            middleware=[DefineMiddleware(IncMW)],
+            permissions=[DefinePermission(IncAllow)],
+        ),
         WebSocketPath("/ws", ws_handler),
     ],
 )
